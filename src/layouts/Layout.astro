@@ -1,0 +1,70 @@
+---
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/playfair-display';
+import '../assets/global.css';
+import Analytics from '@vercel/analytics/astro';
+import PageTransition from '../components/PageTransition.astro';
+import { defaultLocale, getAlternateLinks, htmlLang, type Locale, type PageKey } from '../lib/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale?: Locale;
+  page?: PageKey;
+}
+
+const {
+  title = 'Fe y Vida Fundación | Fe en Cristo, vida para el mundo',
+  description = 'Fundación Fe y Vida: compartimos el evangelio, brindamos ayuda humanitaria, educación y esperanza a comunidades vulnerables.',
+  locale = defaultLocale,
+  page = 'home',
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://feyvidafundacion.org');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const alternates = getAlternateLinks(page, siteUrl);
+const xDefault = alternates.find((alternate) => alternate.locale === defaultLocale);
+---
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#12304a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/images/og-image.jpg" />
+    <meta property="og:locale" content={htmlLang[locale].replace('-', '_')} />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          if (sessionStorage.getItem('fyv-page-transition') === '1') {
+            sessionStorage.removeItem('fyv-page-transition');
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              document.documentElement.classList.add('page-transition-enter');
+              window.setTimeout(() => {
+                document.documentElement.classList.remove('page-transition-enter');
+              }, 6000);
+            }
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <PageTransition locale={locale} />
+    <slot />
+    <Analytics />
+    <script>import '../scripts/page-transition';</script>
+  </body>
+</html>

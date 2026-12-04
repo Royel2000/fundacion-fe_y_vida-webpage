@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import historyHero from '../assets/images/history/history-hero.jpg';
+import history2 from '../assets/images/history/history-2.jpg';
+import history3 from '../assets/images/history/history-3.jpg';
+import history4 from '../assets/images/history/history-4.jpg';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const copy = content.history;
+---
+
+<section class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="grid gap-12 lg:grid-cols-[1fr_0.95fr] lg:items-start lg:gap-16">
+      <div>
+        <p class="eyebrow text-olive">{copy.eyebrow}</p>
+        <h2 class="mt-5 max-w-xl font-display text-[clamp(2.1rem,4.2vw,3.4rem)] font-semibold leading-[1.02] tracking-tight text-forest">
+          {copy.title}
+        </h2>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink/70">{copy.intro}</p>
+
+        <div class="mt-8 space-y-5">
+          {copy.paragraphs.map((paragraph) => (
+            <p class="max-w-2xl text-sm leading-relaxed text-ink/60">{paragraph}</p>
+          ))}
+        </div>
+
+        <div class="mt-10 max-w-xl rounded-3xl bg-sand p-7">
+          <p class="font-display text-2xl font-medium leading-snug tracking-tight text-forest">
+            {copy.together.title}
+          </p>
+          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+            {copy.together.subtitle}
+          </p>
+        </div>
+
+        <blockquote class="mt-8 max-w-xl border-l-2 border-olive pl-5 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
+          {copy.closing}
+        </blockquote>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="overflow-hidden rounded-3xl sm:col-span-2">
+          <Image
+            src={historyHero}
+            alt={copy.title}
+            class="aspect-[16/10] w-full object-cover"
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+        <div class="overflow-hidden rounded-2xl">
+          <Image
+            src={history2}
+            alt=""
+            class="aspect-square w-full object-cover"
+            widths={[300, 500, 700]}
+            sizes="(min-width: 1024px) 22vw, 50vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+        <div class="overflow-hidden rounded-2xl">
+          <Image
+            src={history3}
+            alt=""
+            class="aspect-square w-full object-cover"
+            widths={[300, 500, 700]}
+            sizes="(min-width: 1024px) 22vw, 50vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+        <div class="overflow-hidden rounded-3xl sm:col-span-2">
+          <Image
+            src={history4}
+            alt=""
+            class="aspect-[16/9] w-full object-cover"
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </div>
+
+    <dl class="mt-16 grid gap-6 border-y border-line py-8 sm:grid-cols-3">
+      {copy.milestones.map((milestone) => (
+        <div>
+          <dt class="font-display text-4xl font-semibold text-forest">{milestone.value}</dt>
+          <dd class="mt-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink/50">
+            {milestone.label}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

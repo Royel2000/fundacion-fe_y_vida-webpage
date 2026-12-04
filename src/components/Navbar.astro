@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import LogoImage from '../assets/images/logo.webp';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { localizePath, type Locale, type PageKey } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+  page: PageKey;
+}
+
+const { content, locale, page } = Astro.props;
+const homeHref = localizePath(locale, 'home');
+const contactHref = localizePath(locale, 'contact');
+const donateHref = localizePath(locale, 'donate');
+---
+
+<header class="sticky top-0 z-50 border-b border-line/80 bg-cream/85 backdrop-blur-xl">
+  <nav class="container-page flex h-20 items-center justify-between gap-6" aria-label={content.common.primaryNav}>
+    <a href={homeHref} class="flex items-center gap-3">
+      <Image
+        src={LogoImage}
+        alt={content.site.legalName}
+        width={150}
+        height={70}
+        loading="lazy"
+        class="h-auto w-fit"
+      />
+    </a>
+
+    <ul class="hidden items-center gap-9 lg:flex">
+      {content.site.navigation.map((item) => (
+        <li>
+          <a
+            href={localizePath(locale, item.page)}
+            aria-current={page === item.page ? 'page' : undefined}
+            class:list={[
+              'text-xs font-semibold uppercase tracking-[0.18em] transition',
+              page === item.page ? 'text-olive' : 'text-ink/60 hover:text-olive',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="hidden items-center gap-6 lg:flex">
+      <LanguageSwitcher locale={locale} page={page} content={content} />
+      <a
+        href={contactHref}
+        aria-current={page === 'contact' ? 'page' : undefined}
+        class:list={[
+          'text-xs font-semibold uppercase tracking-[0.18em] transition',
+          page === 'contact' ? 'text-olive' : 'text-ink/60 hover:text-olive',
+        ]}
+      >
+        {content.common.contact}
+      </a>
+      <a
+        href={donateHref}
+        aria-current={page === 'donate' ? 'page' : undefined}
+        class:list={[
+          'rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition',
+          page === 'donate' ? 'bg-forest' : 'bg-olive hover:bg-forest',
+        ]}
+      >
+        {content.common.donate}
+      </a>
+    </div>
+
+    <details class="relative lg:hidden">
+      <summary
+        class="flex cursor-pointer items-center rounded-full border border-line p-2.5 text-forest"
+        aria-label={content.common.menuOpen}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </summary>
+      <ul class="absolute right-0 mt-3 w-60 space-y-1 rounded-2xl border border-line bg-cream p-3 shadow-2xl shadow-forest/10">
+        {content.site.navigation.map((item) => (
+          <li>
+            <a
+              href={localizePath(locale, item.page)}
+              aria-current={page === item.page ? 'page' : undefined}
+              class:list={[
+                'block rounded-xl px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.16em]',
+                page === item.page ? 'bg-sand text-olive' : 'text-ink/70 hover:bg-sand',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            href={contactHref}
+            aria-current={page === 'contact' ? 'page' : undefined}
+            class:list={[
+              'block rounded-xl px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.16em]',
+              page === 'contact' ? 'bg-sand text-olive' : 'text-ink/70 hover:bg-sand',
+            ]}
+          >
+            {content.common.contact}
+          </a>
+        </li>
+        <li>
+          <LanguageSwitcher locale={locale} page={page} content={content} mobile />
+        </li>
+        <li>
+          <a
+            href={donateHref}
+            aria-current={page === 'donate' ? 'page' : undefined}
+            class:list={[
+              'mt-1 block rounded-xl px-4 py-2.5 text-center text-sm font-semibold uppercase tracking-[0.16em] text-white',
+              page === 'donate' ? 'bg-forest' : 'bg-olive',
+            ]}
+          >
+            {content.common.donate}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </nav>
+</header>

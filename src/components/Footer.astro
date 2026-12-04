@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import LogoImage from '../assets/images/logo.webp';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const year = new Date().getFullYear();
+const homeHref = localizePath(locale, 'home');
+const contactHref = localizePath(locale, 'contact');
+const donateHref = localizePath(locale, 'donate');
+const programsHref = localizePath(locale, 'programs');
+---
+
+<footer class="bg-forest text-cream">
+  <div class="container-page pt-20">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]">
+      <div>
+        <a href={homeHref} class="flex items-center gap-3">
+          <Image
+            src={LogoImage}
+            alt={content.site.legalName}
+            width={150}
+            height={70}
+            loading="lazy"
+            class="h-auto w-fit grayscale invert"
+          />
+        </a>
+        <p class="mt-6 max-w-xs text-sm leading-relaxed text-cream/55">
+          {content.footer.description}
+        </p>
+      </div>
+
+      <div>
+        <p class="eyebrow text-cream/40">{content.footer.indexTitle}</p>
+        <ul class="mt-5 space-y-3 text-sm text-cream/70">
+          {content.site.navigation.map((item) => (
+            <li>
+              <a href={localizePath(locale, item.page)} class="transition hover:text-cream">
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={donateHref} class="transition hover:text-cream">
+              {content.common.donate}
+            </a>
+          </li>
+          <li>
+            <a href={contactHref} class="transition hover:text-cream">
+              {content.common.contact}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="eyebrow text-cream/40">{content.footer.programsTitle}</p>
+        <ul class="mt-5 space-y-3 text-sm text-cream/70">
+          {content.footer.programLinks.map((link) => (
+            <li>
+              <a
+                href={link === content.footer.volunteer ? contactHref : programsHref}
+                class="transition hover:text-cream"
+              >
+                {link}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <p class="eyebrow text-cream/40">{content.footer.contactTitle}</p>
+        <ul class="mt-5 space-y-3 text-sm text-cream/70">
+          <li>{content.site.location}</li>
+          <li>
+            <a
+              href={`mailto:${content.site.email}`}
+              class="break-words transition hover:text-cream"
+            >
+              {content.site.email}
+            </a>
+          </li>
+          {content.site.phone && <li>{content.site.phone}</li>}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-16 overflow-hidden select-none" aria-hidden="true">
+      <p class="whitespace-nowrap text-center font-display text-[clamp(4rem,15vw,13rem)] font-bold leading-[0.8] tracking-[-0.05em] text-cream/[0.07]">
+        {content.site.name.toUpperCase()}
+      </p>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3 border-t border-cream/10 py-7 text-xs uppercase tracking-[0.14em] text-cream/40 sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} {content.site.legalName}
+      </p>
+      <p>{content.site.tagline}</p>
+    </div>
+  </div>
+</footer>

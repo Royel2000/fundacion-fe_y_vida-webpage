@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import heroImage from '../assets/images/Hero.jpg';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const projectsHref = localizePath(locale, 'projects');
+const donateHref = localizePath(locale, 'donate');
+---
+
+<section id="inicio" class="relative isolate overflow-hidden bg-forest text-cream">
+  <Image
+    src={heroImage}
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 -z-20 h-full w-full object-cover"
+    widths={[480, 768, 1069]}
+    sizes="100vw"
+    layout="none"
+    quality={82}
+    priority
+  />
+  <div class="absolute inset-0 -z-10 bg-linear-to-b from-forest/30 via-forest/65 to-forest" aria-hidden="true"></div>
+
+  <div class="container-page flex min-h-[86svh] flex-col justify-end pb-14 pt-28 sm:pt-32">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/60">
+      <span>{content.site.legalName}</span>
+    </div>
+
+    <h1 class="mt-7 max-w-4xl font-display text-[clamp(2.6rem,7vw,6rem)] font-semibold leading-[0.98] tracking-tight">
+      {content.home.hero.titleTop}<br />
+      <span class="text-sand">{content.home.hero.titleBottom}</span>
+    </h1>
+
+    <p class="mt-7 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
+      {content.home.hero.description}
+    </p>
+
+    <div class="mt-9 flex flex-wrap items-center gap-4">
+      <a
+        href={donateHref}
+        class="group inline-flex items-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+      >
+        {content.home.hero.primaryCta}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </a>
+      <a
+        href={projectsHref}
+        class="inline-flex items-center gap-2 rounded-full border border-cream/25 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:border-cream/60 hover:bg-cream/5"
+      >
+        {content.home.hero.secondaryCta}
+      </a>
+    </div>
+
+    <dl class="mt-14 grid gap-6 border-t border-cream/15 pt-8 sm:grid-cols-3">
+      {content.stats.map((stat) => (
+        <div>
+          <dt class="font-display text-3xl font-semibold text-sand sm:text-4xl">{stat.value}</dt>
+          <dd class="mt-1.5 text-xs uppercase tracking-[0.14em] text-cream/55">{stat.label}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <div class="border-t border-cream/10 py-4">
+    <div class="overflow-hidden">
+      <div class="marquee-track flex w-max items-center gap-8">
+        {[...content.values, ...content.values, ...content.values, ...content.values].map((value) => (
+          <span class="flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.28em] text-cream/40">
+            {value}
+            <span class="h-1 w-1 rounded-full bg-sand/50" aria-hidden="true"></span>
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

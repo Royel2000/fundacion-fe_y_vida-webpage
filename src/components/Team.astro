@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionHeading from './SectionHeading.astro';
+import type { SiteContent } from '../data/content/types';
+import joseYarely from '../assets/images/team/jose-yarely.jpg';
+import oscarKarina from '../assets/images/team/oscar-karina.jpg';
+import abrahamLily from '../assets/images/team/abraham-lily.jpg';
+import equipoPeniel from '../assets/images/team/equipo-peniel.jpg';
+
+const photos: Record<string, ImageMetadata> = {
+  'jose-yarely.jpg': joseYarely,
+  'oscar-karina.jpg': oscarKarina,
+  'abraham-lily.jpg': abrahamLily,
+  'equipo-peniel.jpg': equipoPeniel,
+};
+
+interface Props {
+  content: SiteContent;
+  showHeading?: boolean;
+}
+
+const { content, showHeading = true } = Astro.props;
+const copy = content.home.team;
+---
+
+<section id="equipo" class="section-pad bg-sand">
+  <div class="container-page">
+    {showHeading && (
+      <SectionHeading
+        eyebrow={copy.eyebrow}
+        index={copy.index}
+        title={copy.title}
+        description={copy.description}
+      />
+    )}
+
+    <div class:list={['grid gap-5 sm:grid-cols-2 xl:grid-cols-4', showHeading && 'mt-14']}>
+      {content.team.map((member) => (
+        <article class="group relative isolate overflow-hidden rounded-[1.75rem] bg-forest shadow-[0_24px_60px_-40px_rgba(18,48,74,0.7)]">
+          <div class="aspect-[4/5] overflow-hidden">
+            <Image
+              src={photos[member.image]}
+              alt={`${copy.imageAltPrefix} ${member.name}`}
+              widths={[360, 540, 720, 900]}
+              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+              class="h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04]"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest via-forest/35 to-transparent" />
+
+          <div class="absolute inset-x-0 bottom-0 p-6 sm:p-7">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-sand/75">
+              {member.role}
+            </p>
+            <h3 class="mt-2 font-display text-[1.4rem] font-medium leading-tight tracking-tight text-cream">
+              {member.name}
+            </h3>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

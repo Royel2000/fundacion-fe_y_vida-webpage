@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import projectImage from '../assets/images/projects/project-1.jpg';
+import SectionHeading from './SectionHeading.astro';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+  showHeading?: boolean;
+}
+
+const { content, locale, showHeading = true } = Astro.props;
+const copy = content.home.project;
+const contactHref = localizePath(locale, 'contact');
+const donateHref = localizePath(locale, 'donate');
+---
+
+<section id="proyectos" class="section-pad bg-cream">
+  <div class="container-page">
+    {showHeading && (
+      <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <SectionHeading
+          eyebrow={copy.eyebrow}
+          index={copy.index}
+          title={copy.title}
+          description={copy.description}
+        />
+        <a
+          href={contactHref}
+          class="hidden shrink-0 rounded-full border border-forest/15 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-sand md:inline-flex"
+        >
+          {copy.cta}
+        </a>
+      </div>
+    )}
+
+    <div class:list={['overflow-hidden rounded-3xl bg-forest text-cream', showHeading && 'mt-14']}>
+      <div class="grid lg:grid-cols-2">
+        <div class="relative min-h-[20rem] lg:min-h-full">
+          <Image
+            src={projectImage}
+            alt={copy.imageAlt}
+            class="h-full w-full object-cover"
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-forest/60 to-transparent lg:bg-gradient-to-r" aria-hidden="true"></div>
+          <span class="absolute left-6 top-6 rounded-full bg-cream/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-forest backdrop-blur">
+            {copy.badge}
+          </span>
+        </div>
+
+        <div class="flex flex-col justify-center p-8 sm:p-12 lg:p-14">
+          <p class="eyebrow text-sand/70">{copy.date}</p>
+          <h3 class="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold leading-[1.05] tracking-tight">
+            {copy.projectTitle}
+          </h3>
+          <p class="mt-5 text-sm leading-relaxed text-cream/70">
+            {copy.projectDescription}
+          </p>
+
+          <ul class="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {copy.needs.map((need) => (
+              <li class="flex items-start gap-2.5 text-xs text-cream/75">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 shrink-0 text-sand" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
+                </svg>
+                {need}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={donateHref}
+            class="mt-9 inline-flex w-fit items-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+          >
+            {copy.donateCta}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

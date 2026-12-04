@@ -1,0 +1,173 @@
+---
+import Layout from './Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Programs from '../components/Programs.astro';
+import Project from '../components/Project.astro';
+import Team from '../components/Team.astro';
+import FAQ from '../components/FAQ.astro';
+import Donate from '../components/Donate.astro';
+import History from '../components/History.astro';
+import UpcomingProjects from '../components/UpcomingProjects.astro';
+import Contact from '../components/Contact.astro';
+import DonationForm from '../components/DonationForm.astro';
+import DonationOptions from '../components/DonationOptions.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PageCTA from '../components/PageCTA.astro';
+import Footer from '../components/Footer.astro';
+import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+
+const { locale, page } = Astro.props;
+const content = await getContent(locale);
+const meta = content.meta[page];
+
+type SubPage = Exclude<PageKey, 'home'>;
+
+function ctaTitle(key: SubPage): string {
+  const copy: SiteContent['pages'][SubPage] = content.pages[key];
+  return copy.ctaTitle ?? copy.headerTitle;
+}
+
+function ctaDescription(key: SubPage): string {
+  const copy: SiteContent['pages'][SubPage] = content.pages[key];
+  return copy.ctaDescription ?? copy.headerDescription;
+}
+---
+
+<Layout
+  title={meta.title}
+  description={meta.description}
+  locale={locale}
+  page={page}
+>
+  <Navbar content={content} locale={locale} page={page} />
+  <main>
+    {page === 'home' && (
+      <>
+        <Hero content={content} locale={locale} />
+        <About content={content} />
+        <Programs content={content} locale={locale} />
+        <Project content={content} locale={locale} />
+        <Team content={content} />
+        <FAQ content={content} />
+        <Donate content={content} locale={locale} />
+      </>
+    )}
+
+    {page === 'about' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.about.eyebrow}
+          index={content.pages.about.index}
+          title={content.pages.about.headerTitle}
+          description={content.pages.about.headerDescription}
+        />
+        <History content={content} />
+        <PageCTA
+          content={content}
+          locale={locale}
+          title={ctaTitle('about')}
+          description={ctaDescription('about')}
+        />
+      </>
+    )}
+
+    {page === 'programs' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.programs.eyebrow}
+          index={content.pages.programs.index}
+          title={content.pages.programs.headerTitle}
+          description={content.pages.programs.headerDescription}
+        />
+        <Programs content={content} locale={locale} showHeading={false} />
+        <PageCTA
+          content={content}
+          locale={locale}
+          title={ctaTitle('programs')}
+          description={ctaDescription('programs')}
+        />
+      </>
+    )}
+
+    {page === 'projects' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.projects.eyebrow}
+          index={content.pages.projects.index}
+          title={content.pages.projects.headerTitle}
+          description={content.pages.projects.headerDescription}
+        />
+        <UpcomingProjects content={content} locale={locale} showHeading={false} />
+        <PageCTA
+          content={content}
+          locale={locale}
+          title={ctaTitle('projects')}
+          description={ctaDescription('projects')}
+        />
+      </>
+    )}
+
+    {page === 'team' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.team.eyebrow}
+          index={content.pages.team.index}
+          title={content.pages.team.headerTitle}
+          description={content.pages.team.headerDescription}
+        />
+        <Team content={content} showHeading={false} />
+        <PageCTA
+          content={content}
+          locale={locale}
+          title={ctaTitle('team')}
+          description={ctaDescription('team')}
+        />
+      </>
+    )}
+
+    {page === 'contact' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.contact.eyebrow}
+          index={content.pages.contact.index}
+          title={content.pages.contact.headerTitle}
+          description={content.pages.contact.headerDescription}
+        />
+        <Contact content={content} locale={locale} />
+      </>
+    )}
+
+    {page === 'donate' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.donate.eyebrow}
+          index={content.pages.donate.index}
+          title={content.pages.donate.headerTitle}
+          description={content.pages.donate.headerDescription}
+        />
+        <DonationForm content={content} locale={locale} />
+        <DonationOptions content={content} locale={locale} />
+      </>
+    )}
+  </main>
+  <Footer content={content} locale={locale} />
+</Layout>

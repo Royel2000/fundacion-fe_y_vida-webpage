@@ -1,0 +1,539 @@
+---
+import type { Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+import {
+  donationCurrencies,
+  donationLimits,
+  donationPresets,
+  type DonationCurrency,
+} from '../lib/donations';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const copy = content.donationForm;
+const publishableKey = import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
+const configured = Boolean(publishableKey);
+
+const config = {
+  locale,
+  presets: donationPresets,
+  limits: donationLimits,
+  defaultCurrency: 'usd' as DonationCurrency,
+};
+
+const formatAmount = (currency: DonationCurrency, amount: number) =>
+  new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currency.toUpperCase(),
+    maximumFractionDigits: 0,
+  }).format(amount);
+
+const defaultAmounts: Record<DonationCurrency, number> = {
+  usd: donationPresets.usd[1],
+  mxn: donationPresets.mxn[1],
+};
+---
+
+<section id="donar-en-linea" class="section-pad bg-sand">
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
+      <div class="lg:sticky lg:top-28">
+        <p class="eyebrow text-olive">{copy.eyebrow}</p>
+        <h2 class="mt-5 max-w-xl font-display text-[clamp(2.1rem,4.2vw,3.4rem)] font-semibold leading-[1.02] tracking-tight text-forest">
+          {copy.title}
+        </h2>
+        <p class="mt-5 max-w-xl text-sm leading-relaxed text-ink/60 sm:text-base">
+          {copy.description}
+        </p>
+
+        <div class="mt-8 space-y-4">
+          <div class="flex max-w-xl items-start gap-3 rounded-2xl border border-line bg-cream/60 p-4">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-cream">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+            </span>
+            <p class="text-xs leading-relaxed text-ink/55">{copy.secureNote}</p>
+          </div>
+
+          <p
+            data-monthly-note
+            hidden
+            class="max-w-xl rounded-2xl border border-olive/15 bg-olive/5 p-4 text-xs leading-relaxed text-forest/75"
+          >
+            {copy.monthlyNote}
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="rounded-[2rem] border border-line bg-cream p-6 shadow-[0_24px_60px_-40px_rgba(18,48,74,0.45)] sm:p-8"
+        data-donation-root
+        data-publishable-key={publishableKey}
+        data-config={JSON.stringify(config)}
+        data-messages={JSON.stringify({
+          invalidAmount: copy.invalidAmount,
+          error: copy.error,
+        })}
+        data-processing={copy.processingCta}
+        data-configured={configured ? 'true' : 'false'}
+      >
+        {!configured && (
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">
+            {copy.configMissing}
+          </div>
+        )}
+
+        <div data-donation-panel class:list={[!configured && 'hidden']}>
+          <form data-donation-form novalidate>
+            <div class="flex flex-wrap items-start justify-between gap-5">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+                  {copy.currencyLabel}
+                </p>
+                <div class="mt-2 inline-flex rounded-full border border-line bg-sand p-1">
+                  {donationCurrencies.map((currency) => (
+                    <button
+                      type="button"
+                      data-currency={currency}
+                      data-active={currency === 'usd' ? 'true' : 'false'}
+                      aria-pressed={currency === 'usd' ? 'true' : 'false'}
+                      class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest/55 transition hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/40"
+                    >
+                      {currency.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+                  {copy.frequencyLabel}
+                </p>
+                <div class="mt-2 inline-flex rounded-full border border-line bg-sand p-1">
+                  <button
+                    type="button"
+                    data-frequency="once"
+                    data-active="true"
+                    aria-pressed="true"
+                    class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest/55 transition hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/40"
+                  >
+                    {copy.oneTime}
+                  </button>
+                  <button
+                    type="button"
+                    data-frequency="monthly"
+                    data-active="false"
+                    aria-pressed="false"
+                    class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest/55 transition hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/40"
+                  >
+                    {copy.monthly}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <fieldset class="mt-8 border-0 p-0">
+              <legend class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+                {copy.amountLabel}
+              </legend>
+
+              {donationCurrencies.map((currency) => (
+                <div
+                  data-amounts={currency}
+                  hidden={currency !== 'usd'}
+                  class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4"
+                >
+                  {donationPresets[currency].map((amount) => (
+                    <button
+                      type="button"
+                      data-amount={amount}
+                      data-active={amount === defaultAmounts[currency] ? 'true' : 'false'}
+                      aria-pressed={amount === defaultAmounts[currency] ? 'true' : 'false'}
+                      class="rounded-2xl border border-line bg-sand/60 px-3 py-3 text-sm font-semibold text-forest transition hover:border-olive/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/40"
+                    >
+                      {formatAmount(currency, amount)}
+                    </button>
+                  ))}
+                </div>
+              ))}
+
+              <label class="mt-5 block">
+                <span class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+                  {copy.customLabel}
+                </span>
+                <span class="mt-2 flex items-center gap-2 rounded-2xl border border-line bg-sand/60 px-4 py-3 transition focus-within:border-olive/50 focus-within:bg-cream">
+                  <span class="text-sm font-semibold text-forest" aria-hidden="true">$</span>
+                  <input
+                    data-custom-amount
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="1"
+                    placeholder={copy.customPlaceholder}
+                    class="w-full bg-transparent text-sm font-semibold text-forest outline-none placeholder:font-normal placeholder:text-ink/30"
+                  />
+                  <span data-currency-code class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">
+                    USD
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            <p
+              data-form-error
+              hidden
+              role="alert"
+              class="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700"
+            ></p>
+
+            <button
+              data-submit
+              type="submit"
+              class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-olive px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-forest disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span data-submit-label>{copy.continueCta}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <p class="mt-4 text-center text-xs leading-relaxed text-ink/40">
+            {copy.secureNote}
+          </p>
+        </div>
+
+        <div data-checkout-panel hidden>
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+              {copy.eyebrow}
+            </p>
+            <button
+              type="button"
+              data-change-amount
+              class="text-xs font-semibold uppercase tracking-[0.16em] text-olive underline decoration-olive/30 underline-offset-4 transition hover:text-forest"
+            >
+              {copy.changeAmount}
+            </button>
+          </div>
+          <div data-checkout-mount></div>
+        </div>
+
+        <div data-success-panel hidden aria-live="polite" class="py-6 text-center">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive/10 text-olive">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7" aria-hidden="true">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+          </div>
+          <h3 class="mt-5 font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-forest">
+            {copy.successTitle}
+          </h3>
+          <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink/60">
+            {copy.successDescription}
+          </p>
+          <button
+            type="button"
+            data-donate-again
+            class="mt-6 inline-flex items-center justify-center rounded-full border border-forest/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:border-olive/50 hover:bg-sand"
+          >
+            {copy.donateAgain}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    loadStripe,
+    type Stripe,
+    type StripeEmbeddedCheckout,
+  } from '@stripe/stripe-js';
+  import type {
+    DonationCurrency,
+    DonationFrequency,
+  } from '../lib/donations';
+
+  type DonationConfig = {
+    locale: string;
+    presets: Record<DonationCurrency, number[]>;
+    limits: Record<DonationCurrency, { min: number; max: number }>;
+    defaultCurrency: DonationCurrency;
+  };
+
+  type DonationMessages = {
+    invalidAmount: string;
+    error: string;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-donation-root]');
+
+  if (root) {
+    const rootEl = root;
+    const configured = root.dataset.configured === 'true';
+    const publishableKey = root.dataset.publishableKey ?? '';
+    const config = JSON.parse(root.dataset.config ?? '{}') as DonationConfig;
+    const messages = JSON.parse(root.dataset.messages ?? '{}') as DonationMessages;
+
+    const form = root.querySelector<HTMLFormElement>('[data-donation-form]');
+    const panel = root.querySelector<HTMLElement>('[data-donation-panel]');
+    const checkoutPanel = root.querySelector<HTMLElement>('[data-checkout-panel]');
+    const checkoutMount = root.querySelector<HTMLElement>('[data-checkout-mount]');
+    const successPanel = root.querySelector<HTMLElement>('[data-success-panel]');
+    const errorBox = root.querySelector<HTMLElement>('[data-form-error]');
+    const submitButton = root.querySelector<HTMLButtonElement>('[data-submit]');
+    const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]');
+    const customInput = root.querySelector<HTMLInputElement>('[data-custom-amount]');
+    const currencyCode = root.querySelector<HTMLElement>('[data-currency-code]');
+    const monthlyNote = document.querySelector<HTMLElement>('[data-monthly-note]');
+    const changeButtons = rootEl.querySelectorAll<HTMLButtonElement>('[data-change-amount]');
+    const againButton = root.querySelector<HTMLButtonElement>('[data-donate-again]');
+
+    let stripePromise: Promise<Stripe | null> | null = null;
+    let checkout: StripeEmbeddedCheckout | null = null;
+    let currency: DonationCurrency = config.defaultCurrency ?? 'usd';
+    let frequency: DonationFrequency = 'once';
+    let selectedAmount = config.presets[currency]?.[1] ?? 50;
+    let customAmount: number | null = null;
+    let submitting = false;
+
+    function getStripe(): Promise<Stripe | null> {
+      if (!stripePromise) {
+        stripePromise = loadStripe(publishableKey);
+      }
+      return stripePromise;
+    }
+
+    function setActive(button: HTMLElement, active: boolean) {
+      button.dataset.active = active ? 'true' : 'false';
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+
+    function showError(message: string) {
+      if (!errorBox) return;
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function clearError() {
+      if (!errorBox) return;
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+    }
+
+    function updateCurrency(nextCurrency: DonationCurrency) {
+      currency = nextCurrency;
+      selectedAmount = config.presets[currency]?.[1] ?? 50;
+      customAmount = null;
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach((button) => {
+        setActive(button, button.dataset.currency === currency);
+      });
+
+      rootEl.querySelectorAll<HTMLElement>('[data-amounts]').forEach((group) => {
+        group.hidden = group.dataset.amounts !== currency;
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-amount]').forEach((button) => {
+        setActive(button, Number(button.dataset.amount) === selectedAmount);
+      });
+
+      if (customInput) customInput.value = '';
+      if (currencyCode) currencyCode.textContent = currency.toUpperCase();
+    }
+
+    function updateFrequency(nextFrequency: DonationFrequency) {
+      frequency = nextFrequency;
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-frequency]').forEach((button) => {
+        setActive(button, button.dataset.frequency === frequency);
+      });
+
+      if (monthlyNote) monthlyNote.hidden = frequency !== 'monthly';
+    }
+
+    function setSubmitting(nextSubmitting: boolean) {
+      submitting = nextSubmitting;
+      if (submitButton) submitButton.disabled = nextSubmitting;
+      if (submitLabel) {
+        submitLabel.textContent = nextSubmitting
+          ? submitLabel.dataset.processingLabel ?? submitLabel.textContent
+          : submitLabel.dataset.continueLabel ?? submitLabel.textContent;
+      }
+    }
+
+    async function mountCheckout(clientSecret: string) {
+      const stripe = await getStripe();
+
+      if (!stripe || !checkoutMount) {
+        throw new Error('stripe_unavailable');
+      }
+
+      if (checkout) {
+        checkout.destroy();
+        checkout = null;
+      }
+
+      checkout = await stripe.createEmbeddedCheckoutPage({
+        clientSecret,
+        onComplete: () => showSuccess(),
+      });
+
+      if (panel) panel.hidden = true;
+      if (checkoutPanel) checkoutPanel.hidden = false;
+      if (successPanel) successPanel.hidden = true;
+
+      try {
+        checkout.mount(checkoutMount);
+      } catch (mountError) {
+        if (panel) panel.hidden = false;
+        if (checkoutPanel) checkoutPanel.hidden = true;
+        throw mountError;
+      }
+    }
+
+    function showSuccess() {
+      if (checkout) {
+        checkout.destroy();
+        checkout = null;
+      }
+
+      if (panel) panel.hidden = true;
+      if (checkoutPanel) checkoutPanel.hidden = true;
+      if (successPanel) successPanel.hidden = false;
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete('donation');
+      url.searchParams.delete('session_id');
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    function resetToForm() {
+      if (checkout) {
+        checkout.destroy();
+        checkout = null;
+      }
+
+      if (checkoutMount) checkoutMount.innerHTML = '';
+      if (panel) panel.hidden = false;
+      if (checkoutPanel) checkoutPanel.hidden = true;
+      if (successPanel) successPanel.hidden = true;
+      clearError();
+    }
+
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach((button) => {
+      button.addEventListener('click', () => {
+        updateCurrency(button.dataset.currency as DonationCurrency);
+      });
+    });
+
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-frequency]').forEach((button) => {
+      button.addEventListener('click', () => {
+        updateFrequency(button.dataset.frequency as DonationFrequency);
+      });
+    });
+
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-amount]').forEach((button) => {
+      button.addEventListener('click', () => {
+        selectedAmount = Number(button.dataset.amount);
+        customAmount = null;
+        if (customInput) customInput.value = '';
+        rootEl.querySelectorAll<HTMLButtonElement>('[data-amount]').forEach((item) => {
+          setActive(item, Number(item.dataset.amount) === selectedAmount);
+        });
+      });
+    });
+
+    if (customInput) {
+      customInput.addEventListener('input', () => {
+        const value = Number(customInput.value);
+        customAmount = Number.isFinite(value) && value > 0 ? value : null;
+        rootEl.querySelectorAll<HTMLButtonElement>('[data-amount]').forEach((button) => {
+          setActive(button, customAmount === null && Number(button.dataset.amount) === selectedAmount);
+        });
+      });
+    }
+
+    changeButtons.forEach((button) => {
+      button.addEventListener('click', resetToForm);
+    });
+
+    againButton?.addEventListener('click', resetToForm);
+
+    const initialSubmitLabel = submitLabel?.textContent ?? '';
+    if (submitLabel) {
+      submitLabel.dataset.continueLabel = initialSubmitLabel;
+      submitLabel.dataset.processingLabel = root.dataset.processing ?? initialSubmitLabel;
+    }
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitting) return;
+
+      clearError();
+      const amount = customAmount ?? selectedAmount;
+      const limits = config.limits[currency];
+
+      if (!amount || amount < limits.min || amount > limits.max) {
+        showError(messages.invalidAmount);
+        return;
+      }
+
+      setSubmitting(true);
+
+      try {
+        const response = await fetch('/api/create-donation-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount, currency, frequency, locale: config.locale }),
+        });
+
+        const data = (await response.json()) as {
+          clientSecret?: string;
+          error?: string;
+        };
+
+        if (!response.ok || !data.clientSecret) {
+          throw new Error(data.error ?? 'checkout_error');
+        }
+
+        await mountCheckout(data.clientSecret);
+      } catch (error) {
+        console.error('Donation checkout error:', error);
+        showError(messages.error);
+      } finally {
+        setSubmitting(false);
+      }
+    });
+
+    if (!configured) {
+      if (panel) panel.hidden = true;
+    } else {
+      updateCurrency(currency);
+      updateFrequency(frequency);
+
+      if (submitLabel) {
+        submitLabel.dataset.continueLabel = submitLabel.textContent ?? '';
+      }
+
+      if (new URLSearchParams(window.location.search).get('donation') === 'success') {
+        showSuccess();
+      }
+    }
+  }
+</script>
+
+<style>
+  [data-donation-root] [data-amount][data-active='true'],
+  [data-donation-root] [data-currency][data-active='true'],
+  [data-donation-root] [data-frequency][data-active='true'] {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-cream);
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+import type { Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const copy = content.pages.donate;
+
+const paypalIds = {
+  usd: import.meta.env.PUBLIC_PAYPAL_HOSTED_BUTTON_ID_USD ?? '',
+  mxn: import.meta.env.PUBLIC_PAYPAL_HOSTED_BUTTON_ID_MXN ?? '',
+};
+const paypalFallbackId = import.meta.env.PUBLIC_PAYPAL_HOSTED_BUTTON_ID ?? '';
+
+const paypalLocale: Record<Locale, string> = {
+  es: 'es_XC',
+  en: 'en_US',
+  pt: 'pt_BR',
+  fr: 'fr_FR',
+  de: 'de_DE',
+};
+
+const paypalButtons = [
+  ...(paypalIds.usd ? [{ id: paypalIds.usd, label: 'USD' }] : []),
+  ...(paypalIds.mxn ? [{ id: paypalIds.mxn, label: 'MXN' }] : []),
+  ...(!paypalIds.usd && !paypalIds.mxn && paypalFallbackId
+    ? [{ id: paypalFallbackId, label: '' }]
+    : []),
+].map((button) => ({
+  ...button,
+  url: `https://www.paypal.com/donate/?hosted_button_id=${encodeURIComponent(button.id)}&locale.x=${paypalLocale[locale]}`,
+}));
+---
+
+<section class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="mb-10 max-w-2xl">
+      <p class="eyebrow text-olive">{content.donationForm.otherWaysEyebrow}</p>
+      <h2 class="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+        {content.donationForm.otherWaysTitle}
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-ink/60">
+        {content.donationForm.otherWaysDescription}
+      </p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <article class="relative isolate overflow-hidden rounded-[2rem] bg-forest p-8 text-cream sm:p-10">
+        <div class="absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full bg-olive/45 blur-3xl" aria-hidden="true"></div>
+        <div class="absolute -bottom-20 -left-16 -z-10 h-56 w-56 rounded-full bg-sand/20 blur-3xl" aria-hidden="true"></div>
+
+        <p class="eyebrow text-sand/70">{copy.onlineEyebrow}</p>
+        <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.03] tracking-tight">
+          {copy.onlineTitle}
+        </h2>
+        <p class="mt-4 max-w-lg text-sm leading-relaxed text-cream/70">
+          {copy.onlineDescription}
+        </p>
+
+        <a
+          href={content.site.donationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-8 inline-flex items-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+        >
+          {copy.onlineCta}
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <p class="mt-5 flex items-start gap-2 text-xs leading-relaxed text-cream/45">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          {copy.secureBefore} {content.site.donationProvider}.
+        </p>
+      </article>
+
+      <article class="rounded-[2rem] border border-line bg-sand p-8 sm:p-10">
+        <p class="eyebrow text-olive">{copy.zelleEyebrow}</p>
+        <h2 class="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] font-semibold leading-[1.03] tracking-tight text-forest">
+          {copy.zelleTitle}
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-ink/60">
+          {copy.zelleDescription}
+        </p>
+
+        <div class="mt-6 rounded-2xl border border-forest/10 bg-cream p-5 text-sm">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">{copy.beneficiaryLabel}</p>
+          <p class="mt-1 font-medium text-forest">{copy.beneficiary}</p>
+          <p class="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">{copy.emailLabel}</p>
+          <p class="mt-1 font-medium text-forest">{content.site.donationEmail}</p>
+        </div>
+
+        <a
+          href={content.site.zelleUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-6 inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-olive"
+        >
+          {copy.zelleCta}
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <p class="mt-4 text-xs leading-relaxed text-ink/45">
+          {copy.zelleNote}
+        </p>
+      </article>
+    </div>
+
+    {paypalButtons.length > 0 && (
+      <article class="mt-6 overflow-hidden rounded-[2rem] border border-line bg-cream p-8 sm:p-10">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-2xl">
+            <p class="eyebrow text-olive">{copy.paypalEyebrow}</p>
+            <h2 class="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] font-semibold leading-[1.03] tracking-tight text-forest">
+              {copy.paypalTitle}
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink/60">
+              {copy.paypalDescription}
+            </p>
+          </div>
+
+          <div class="shrink-0">
+            <div class="flex flex-wrap gap-3">
+              {paypalButtons.map((button) => (
+                <a
+                  href={button.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-paypal-link
+                  class="inline-flex items-center gap-2 rounded-full bg-[#ffc439] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#003087] transition hover:bg-[#f2ba36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003087]/40"
+                >
+                  {copy.paypalCta}{button.label && ` · ${button.label}`}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+            <p class="mt-3 max-w-xs text-xs leading-relaxed text-ink/45">
+              {copy.paypalNote}
+            </p>
+          </div>
+        </div>
+      </article>
+    )}
+
+    <p class="mt-8 text-sm leading-relaxed text-ink/50">
+      {copy.helpBefore}
+      <a href={`mailto:${content.site.email}`} class="font-semibold text-olive underline decoration-olive/30 underline-offset-4 hover:text-forest">
+        {content.site.email}
+      </a>{copy.helpAfter}
+    </p>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-paypal-link]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const width = 480;
+      const height = 720;
+      const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
+      const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
+      const popup = window.open(
+        link.href,
+        'paypal-donation',
+        `popup=yes,width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`,
+      );
+
+      if (popup) {
+        event.preventDefault();
+        popup.opener = null;
+        popup.focus();
+      }
+    });
+  });
+</script>

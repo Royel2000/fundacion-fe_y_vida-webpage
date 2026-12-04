@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import { localContent } from '../data/content';
+import type { Locale } from '../data/content/types';
+
+import LogoImageEs from '../assets/images/logo.webp';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const siteContent = localContent[locale].site;
+---
+<div class="page-transition" data-page-transition aria-hidden="true">
+  <div class="page-transition__brand">
+    <div class="page-transition__logo">
+      <span class="flex h-auto w-1/2 items-center justify-center text-olive sm:h-24 sm:w-24">
+        <Image
+            src={LogoImageEs}
+            alt={siteContent.legalName}
+            width={200}
+            height={100}
+            loading="lazy"
+            class="h-auto w-fit grayscale invert"
+          />
+      </span>
+    </div>
+  </div>
+</div>

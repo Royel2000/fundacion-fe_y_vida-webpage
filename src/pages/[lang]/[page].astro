@@ -1,0 +1,45 @@
+---
+import SitePage from '../../layouts/SitePage.astro';
+import {
+  defaultLocale,
+  locales,
+  pageKeys,
+  routes,
+  type Locale,
+  type PageKey,
+} from '../../lib/i18n';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: Locale; page: string };
+    props: { locale: Locale; page: PageKey };
+  }> = [];
+
+  for (const locale of locales) {
+    if (locale === defaultLocale) continue;
+
+    for (const page of pageKeys) {
+      if (page === 'home') continue;
+
+      const segment = routes[locale][page].split('/').filter(Boolean).pop();
+      if (!segment) continue;
+
+      paths.push({
+        params: { lang: locale, page: segment },
+        props: { locale, page },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+
+const { locale, page } = Astro.props;
+---
+
+<SitePage locale={locale} page={page} />

@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import alimentoImage from '../assets/images/programs/alimento.jpg';
+import educacionImage from '../assets/images/programs/educacion.jpg';
+import desastresImage from '../assets/images/programs/desastres.jpg';
+import aguaImage from '../assets/images/programs/agua.jpg';
+import SectionHeading from './SectionHeading.astro';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+const icons: Record<string, string> = {
+  food: 'M4 11h16M6 11V9a6 6 0 0 1 12 0v2M7 11v7m10-7v7',
+  education: 'M3 8l9-4 9 4-9 4-9-4Zm3 3v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5',
+  disaster: 'M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1',
+  water: 'M12 3s6 6.4 6 10a6 6 0 0 1-12 0c0-3.6 6-10 6-10Z',
+};
+
+const images: Record<string, ImageMetadata> = {
+  food: alimentoImage,
+  education: educacionImage,
+  disaster: desastresImage,
+  water: aguaImage,
+};
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+  showHeading?: boolean;
+}
+
+const { content, locale, showHeading = true } = Astro.props;
+const copy = content.home.programs;
+const donateHref = localizePath(locale, 'donate');
+---
+
+<section id="programas" class="section-pad bg-sand">
+  <div class="container-page">
+    {showHeading && (
+      <SectionHeading
+        eyebrow={copy.eyebrow}
+        index={copy.index}
+        title={copy.title}
+        description={copy.description}
+      />
+    )}
+
+    <div class:list={['grid gap-4 sm:grid-cols-2 xl:grid-cols-4', showHeading && 'mt-14']}>
+      {content.programs.map((program, i) => (
+        <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream/70 transition duration-300 hover:-translate-y-1 hover:border-olive/30 hover:bg-cream hover:shadow-xl hover:shadow-forest/5">
+          <div class="relative aspect-[16/10] overflow-hidden bg-sand">
+            <Image
+              src={images[program.icon]}
+              alt={`${copy.imageAltPrefix}: ${program.title}`}
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              widths={[140, 279, 420]}
+              sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 90vw"
+              layout="none"
+              quality={80}
+              loading="lazy"
+            />
+            <span class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 font-display text-xs font-semibold tracking-[0.08em] text-forest backdrop-blur">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6 sm:p-7">
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-cream">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <path d={icons[program.icon]} />
+                </svg>
+              </span>
+              <h3 class="font-display text-xl font-medium leading-snug tracking-tight text-forest">
+                {program.title}
+              </h3>
+            </div>
+
+            <p class="mt-4 flex-1 text-sm leading-relaxed text-ink/60">{program.description}</p>
+
+            <a
+              href={donateHref}
+              class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive"
+            >
+              {copy.cardCta}
+              <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

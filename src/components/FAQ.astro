@@ -1,0 +1,41 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const copy = content.home.faq;
+---
+
+<section id="preguntas" class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <SectionHeading
+        eyebrow={copy.eyebrow}
+        index={copy.index}
+        title={copy.title}
+        description={copy.description}
+      />
+
+      <div class="divide-y divide-line border-y border-line">
+        {content.faqs.map((faq) => (
+          <details class="group">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-6">
+              <span class="font-display text-lg font-medium tracking-tight text-forest">
+                {faq.question}
+              </span>
+              <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/15 text-forest transition group-open:bg-forest group-open:text-cream">
+                <span class="absolute h-px w-3 bg-current" aria-hidden="true"></span>
+                <span class="absolute h-3 w-px bg-current transition group-open:rotate-90 group-open:opacity-0" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <p class="pb-7 pr-14 text-sm leading-relaxed text-ink/60">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

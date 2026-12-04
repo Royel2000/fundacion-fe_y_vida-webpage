@@ -1,0 +1,142 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import project1 from '../assets/images/projects/project-1.jpg';
+import project2 from '../assets/images/projects/project-2.jpg';
+import project3 from '../assets/images/projects/project-3.jpg';
+import project4 from '../assets/images/projects/project-4.jpg';
+import project5 from '../assets/images/projects/project-5.jpg';
+import granRegalo from '../assets/images/projects/gran-regalo.png';
+import sonrisas from '../assets/images/projects/sonrisas.png';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+const images: Record<string, ImageMetadata> = {
+  'project-1.jpg': project1,
+  'project-2.jpg': project2,
+  'project-3.jpg': project3,
+  'project-4.jpg': project4,
+  'project-5.jpg': project5,
+  'gran-regalo.png': granRegalo,
+  'sonrisas.png': sonrisas,
+};
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+  showHeading?: boolean;
+}
+
+const { content, locale, showHeading = true } = Astro.props;
+const copy = content.home.upcoming;
+const donateHref = localizePath(locale, 'donate');
+---
+
+<section class="section-pad bg-sand">
+  <div class="container-page">
+    {showHeading && (
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow text-olive">{copy.eyebrow}</p>
+          <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.03] tracking-tight text-forest">
+            {copy.title}
+          </h2>
+        </div>
+        <a
+          href={donateHref}
+          class="inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition hover:text-forest"
+        >
+          {copy.cta}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    )}
+
+    <div class:list={['grid gap-6 lg:grid-cols-2', showHeading && 'mt-12']}>
+      {content.upcomingProjects.map((project) => (
+        <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream">
+          <div class="relative aspect-[16/10] overflow-hidden bg-sand">
+            <Image
+              src={images[project.image]}
+              alt={project.title}
+              class:list={[
+                'h-full w-full transition duration-700 group-hover:scale-105',
+                project.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
+              ]}
+              widths={[500, 800, 1100]}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              layout="none"
+              quality={82}
+              loading="lazy"
+            />
+
+            {project.logo && (
+              <span class="absolute left-4 top-4 rounded-xl bg-cream/95 px-3 py-2 shadow-sm backdrop-blur">
+                <Image
+                  src={images[project.logo]}
+                  alt={`${project.title} — logo`}
+                  class="h-6 w-auto"
+                  widths={[80, 160]}
+                  sizes="160px"
+                  layout="none"
+                  quality={85}
+                  loading="lazy"
+                />
+              </span>
+            )}
+          </div>
+
+          <div class="flex flex-1 flex-col p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="rounded-full bg-sand px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-olive">
+                {project.status}
+              </span>
+              <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">
+                {project.location}
+              </span>
+            </div>
+
+            <h3 class="mt-4 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
+              {project.title}
+            </h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/60">{project.description}</p>
+
+            {project.gallery.length > 0 && (
+              <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {project.gallery.map((galleryImage) => (
+                  <Image
+                    src={images[galleryImage]}
+                    alt={project.title}
+                    class="aspect-square w-full rounded-xl object-cover"
+                    widths={[160, 240, 320]}
+                    sizes="(min-width: 1024px) 15vw, 30vw"
+                    layout="none"
+                    quality={78}
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+            )}
+
+            <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a
+                href={donateHref}
+                class="inline-flex w-fit items-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-olive"
+              >
+                {content.common.wantSupport}
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={`mailto:${content.site.email}?subject=${encodeURIComponent(`${content.common.moreInfo}: ${project.title}`)}`}
+                class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition hover:text-forest"
+              >
+                {content.common.moreInfo}
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

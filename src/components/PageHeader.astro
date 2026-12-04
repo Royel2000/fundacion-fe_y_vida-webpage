@@ -1,0 +1,50 @@
+---
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+  eyebrow: string;
+  index?: string;
+  title: string;
+  description?: string;
+}
+
+const { content, locale, eyebrow, index, title, description } = Astro.props;
+const homeHref = localizePath(locale, 'home');
+---
+
+<section class="relative isolate overflow-hidden bg-forest text-cream">
+  <div class="absolute inset-0 -z-10 opacity-50" aria-hidden="true">
+    <div class="absolute -left-24 top-0 h-72 w-72 rounded-full bg-olive blur-3xl"></div>
+    <div class="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-sand/40 blur-3xl"></div>
+  </div>
+
+  <div class="container-page pb-16 pt-16 sm:pb-20 sm:pt-20">
+    <nav
+      aria-label={content.common.breadcrumb}
+      class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cream/40"
+    >
+      <a href={homeHref} class="transition hover:text-cream">{content.common.home}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-cream/70">{eyebrow}</span>
+    </nav>
+
+    <div class="mt-10 flex items-center gap-3">
+      <span class="eyebrow text-sand">{eyebrow}</span>
+      <span class="h-px w-8 bg-cream/25" aria-hidden="true"></span>
+      {index && <span class="eyebrow text-cream/40">{index}</span>}
+    </div>
+
+    <h1 class="mt-5 max-w-4xl font-display text-[clamp(2.5rem,6vw,4.8rem)] font-semibold leading-[0.98] tracking-tight">
+      {title}
+    </h1>
+
+    {description && (
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg">
+        {description}
+      </p>
+    )}
+  </div>
+</section>
