@@ -97,8 +97,9 @@ SPEI manual.
 
 | Variable | Para qué | Quién la usa | ¿Obligatoria? |
 | --- | --- | --- | --- |
-| `STRIPE_SECRET_KEY` | Crear sesiones de Checkout | Endpoint serverless | Sí, para Stripe |
+| `STRIPE_SECRET_KEY` | Crear sesiones de Checkout y validar webhooks | Endpoint serverless | Sí, para Stripe |
 | `PUBLIC_STRIPE_PUBLISHABLE_KEY` | Cargar Stripe en el navegador | Build + navegador | Sí, para Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Verificar la firma del webhook de Stripe | Endpoint serverless | Sí, para webhook |
 | `PUBLIC_PAYPAL_HOSTED_BUTTON_ID_USD` | Botón PayPal en USD | Build | No |
 | `PUBLIC_PAYPAL_HOSTED_BUTTON_ID_MXN` | Botón PayPal en MXN | Build | No |
 | `PUBLIC_PAYPAL_HOSTED_BUTTON_ID` | Un solo botón PayPal | Build | No |
@@ -263,6 +264,7 @@ cp .env.example .env
 ```bash
 STRIPE_SECRET_KEY=sk_test_...
 PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 En Vercel, agrega las mismas variables en **Project → Settings → Environment
