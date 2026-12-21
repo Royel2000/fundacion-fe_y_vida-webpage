@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { localContent } from '../data/content';
 import type { Locale } from '../data/content/types';
 
-import LogoImageEs from '../assets/images/logo.webp';
+import LogoImageEs from '../assets/images/logo.png';
 
 interface Props {
   locale?: Locale;
@@ -19,8 +19,8 @@ const siteContent = localContent[locale].site;
         <Image
             src={LogoImageEs}
             alt={siteContent.legalName}
-            width={200}
-            height={100}
+            width={240}
+            height={80}
             loading="lazy"
             class="h-auto w-fit grayscale invert"
           />
