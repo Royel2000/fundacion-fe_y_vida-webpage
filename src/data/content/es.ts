@@ -7,7 +7,7 @@ export const es = {
     tagline: 'Fe en Cristo, vida para el mundo',
     description:
       'Compartimos el evangelio de Jesucristo y expresamos su amor con acciones que llevan esperanza y ayuda a quienes más lo necesitan.',
-    email: 'contacto@feyvidafundacion.org',
+    email: 'info@feyvidafundacion.com',
     phone: '',
     location: 'Nayarit, México',
     donationUrl: 'https://whydonate.com/fundraising/nayarit?v=1f1y6if',

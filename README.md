@@ -78,8 +78,8 @@ SPEI manual.
 
 ### 5. Correo, Zelle y redes
 
-- [ ] Confirmar el correo público en `site.email` (hoy `contacto@feyvidafundacion.org`).
-- [ ] Confirmar el correo de Zelle en `donationEmail` (hoy `info@feyvidafundacion.com`, un dominio distinto: verifica que sea el correcto).
+- [x] Confirmar el correo público en `site.email`: `info@feyvidafundacion.com` (oficial para información y contacto).
+- [x] Confirmar el correo de Zelle en `donationEmail`: `info@feyvidafundacion.com` (mismo correo oficial).
 - [ ] Verificar que la cuenta Zelle esté a nombre de **FE Y VIDA FUNDACION**.
 - [ ] Confirmar que la campaña de WhyDonate en `donationUrl` siga activa.
 - [ ] Completar `site.social` (Facebook, Instagram, YouTube) y `site.phone`; hoy están vacíos.
