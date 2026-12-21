@@ -3,14 +3,24 @@ import { Image } from 'astro:assets';
 import heroImage from '../assets/images/Hero.jpg';
 import { localizePath, type Locale } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
+import { formatFeaturedStat, type Project } from '../lib/projects';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
   content: SiteContent;
   locale: Locale;
+  featuredProject?: Project | null;
 }
 
-const { content, locale } = Astro.props;
+const { content, locale, featuredProject = null } = Astro.props;
+
+const stats = content.stats.map((stat) => ({ value: stat.value, label: stat.label }));
+const featuredStat =
+  formatFeaturedStat(featuredProject, locale) ?? content.history.milestones[0] ?? null;
+if (featuredStat) {
+  if (stats.length > 0) stats[0] = featuredStat;
+  else stats.unshift(featuredStat);
+}
 const projectsHref = localizePath(locale, 'projects');
 const donateHref = localizePath(locale, 'donate');
 
@@ -118,7 +128,7 @@ const youtubeEmbed = youtubeId
     </div>
 
     <dl class="mt-14 grid gap-6 border-t border-cream/15 pt-8 sm:grid-cols-3">
-      {content.stats.map((stat) => (
+      {stats.map((stat) => (
         <div>
           <dt class="font-display text-3xl font-semibold text-sand sm:text-4xl">{stat.value}</dt>
           <dd class="mt-1.5 text-xs uppercase tracking-[0.14em] text-cream/55">{stat.label}</dd>

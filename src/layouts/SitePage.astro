@@ -57,7 +57,11 @@ function ctaDescription(key: SubPage): string {
   <main>
     {page === 'home' && (
       <>
-        <Hero content={content} locale={locale} />
+        <Hero
+          content={content}
+          locale={locale}
+          featuredProject={projectGroups?.featured ?? null}
+        />
         <About content={content} />
         <Programs content={content} locale={locale} />
         {(projectGroups === null || projectGroups.featured !== null) && (

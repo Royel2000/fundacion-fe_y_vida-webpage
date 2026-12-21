@@ -151,6 +151,9 @@ DRY_RUN=1 VERCEL_DEPLOY_HOOK_URL='https://...' SANITY_MANAGEMENT_TOKEN='...' npm
   `Resultados` de `/proyectos#resultados`. Si no hay próxima brigada, Inicio
   prefiere el resultado más reciente; si no hay resultados, muestra la campaña
   activa.
+- La primera cifra del hero se calcula sola a partir de ese proyecto (fecha y
+  título, o fecha y etiqueta `Resultados`). Si no hay proyectos, usa el primer
+  hito de **Historia → Hitos**. Las otras cifras se editan en **Estadísticas**.
 - Los proyectos usan imágenes subidas al Studio (principal, logo, galería y fotos
   de resultados) y se sirven desde el CDN de Sanity. La descripción y los
   resultados admiten `**negritas**`.

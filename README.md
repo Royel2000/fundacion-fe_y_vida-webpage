@@ -414,6 +414,11 @@ Para publicar los resultados de una brigada:
 Si no hay próxima brigada, el Inicio muestra el resultado más reciente; si aún no
 hay resultados publicados, muestra la campaña activa.
 
+La **primera cifra del hero** se genera automáticamente con la fecha y el título
+de ese proyecto destacado (o del resultado publicado). Si no hay proyectos,
+muestra `13+ · años sirviendo`. Las demás cifras se editan en Studio →
+**Estadísticas**.
+
 - Las imágenes se suben al Studio y se sirven optimizadas desde el CDN de Sanity.
 - La descripción y los resultados admiten **negritas** con la sintaxis `**texto**`.
 

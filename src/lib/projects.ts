@@ -221,3 +221,59 @@ export function formatProjectDates(
     { day: 'numeric', month: 'long', year: 'numeric' },
   )}`;
 }
+
+export function formatFeaturedStat(
+  project: Project | null,
+  locale: Locale,
+): { value: string; label: string } | null {
+  if (!project) return null;
+
+  const parse = (value?: string) => {
+    if (!value) return null;
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+
+  const isResult = project.phase === 'completed' && Boolean(project.results);
+  const dateValue = isResult ? resultDate(project) : project.startDate;
+  const start = parse(dateValue);
+  if (!start) return null;
+
+  const end = isResult ? null : parse(project.endDate);
+  const tag = locale === 'es' ? 'es-MX' : 'en-US';
+  const monthYear = new Intl.DateTimeFormat(tag, {
+    month: 'long',
+    year: 'numeric',
+  }).format(start);
+  const short = (date: Date) =>
+    new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short' })
+      .format(date)
+      .replace('.', '');
+
+  let value = short(start);
+  let context = isResult ? String(start.getFullYear()) : monthYear;
+
+  if (end && dateValue !== project.endDate) {
+    const sameYear = start.getFullYear() === end.getFullYear();
+
+    if (sameYear && start.getMonth() === end.getMonth()) {
+      value = `${start.getDate()}–${end.getDate()}`;
+    } else if (sameYear) {
+      value = `${short(start)} – ${short(end)}`;
+      context = String(start.getFullYear());
+    } else {
+      value = `${short(start)} ${start.getFullYear()} – ${short(end)} ${end.getFullYear()}`;
+      context = '';
+    }
+  }
+
+  const label = [
+    isResult ? projectsUi[locale].resultsBadge : null,
+    context,
+    project.title,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return { value, label };
+}
