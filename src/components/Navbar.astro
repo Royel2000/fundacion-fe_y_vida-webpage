@@ -25,7 +25,8 @@ const donateHref = localizePath(locale, 'donate');
         alt={content.site.legalName}
         width={180}
         height={60}
-        loading="lazy"
+        densities={[1, 2, 3]}
+        loading="eager"
         class="h-auto w-fit"
       />
     </a>
