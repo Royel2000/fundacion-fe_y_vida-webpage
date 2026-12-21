@@ -142,11 +142,18 @@ DRY_RUN=1 VERCEL_DEPLOY_HOOK_URL='https://...' SANITY_MANAGEMENT_TOKEN='...' npm
 - **Nota** crea publicaciones bilingües: título, slug, fecha, resumen, portada y
   cuerpo con Portable Text (negritas, listas, enlaces, citas). Al publicar, el
   webhook reconstruye el sitio y aparece en `/notas` o `/en/notes`.
-- **Proyecto** crea las brigadas y campañas. Se ordenan por **fecha de inicio**;
-  el primero se destaca en Inicio y todos aparecen en `/proyectos` o
-  `/en/projects`. Con **fecha de fin** se ocultan solos al pasar la fecha.
-- Los proyectos usan imágenes subidas al Studio (principal, logo y galería) y se
-  sirven desde el CDN de Sanity. La descripción admite `**negritas**`.
+- **Proyecto** crea las brigadas y campañas. El proyecto con **fecha de inicio**
+  futura más cercana se destaca en Inicio; los próximos y los que están en curso
+  aparecen en `/proyectos` o `/en/projects`.
+- Para pasar un proyecto a **Resultados**, marca **Proyecto finalizado** o pon una
+  **Fecha de fin** pasada, y llena **Resultados** (con **Fecha del informe** y
+  **Fotos de resultados** opcionales). Aparece en Inicio y en la sección
+  `Resultados` de `/proyectos#resultados`. Si no hay próxima brigada, Inicio
+  prefiere el resultado más reciente; si no hay resultados, muestra la campaña
+  activa.
+- Los proyectos usan imágenes subidas al Studio (principal, logo, galería y fotos
+  de resultados) y se sirven desde el CDN de Sanity. La descripción y los
+  resultados admiten `**negritas**`.
 - En **Inicio → Hero → Fondo del hero** puedes cambiar la imagen por un video
   local (`/videos/archivo.mp4` dentro de `public/videos`) o por un enlace de
   YouTube. Deja el tipo en **Imagen** para usar la portada de siempre.

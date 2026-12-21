@@ -21,8 +21,8 @@
     "sanity:webhook": "node scripts/setup-sanity-webhook.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/vercel": "^12.0.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.2",
     "@fontsource-variable/montserrat": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",
     "@portabletext/to-html": "^6.0.0",
@@ -31,12 +31,12 @@
     "@stripe/stripe-js": "^10.5.0",
     "@tailwindcss/vite": "^4.1.18",
     "@vercel/analytics": "^2.0.1",
-    "astro": "^7.1.3",
+    "astro": "^7.5.2",
     "stripe": "^23.2.0",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.6",
+    "@astrojs/check": "^0.9.12",
     "typescript": "^5.9.3"
   }
 }

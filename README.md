@@ -382,7 +382,7 @@ Las notas se leen en build time desde Sanity (`_type == "post"`). La portada se
 sirve optimizada desde el CDN de Sanity. Si no hay notas publicadas, el listado
 muestra un aviso y no se genera ninguna página de detalle.
 
-### Próximos proyectos
+### Proyectos y resultados
 
 Los proyectos también se publican desde el Studio:
 
@@ -393,16 +393,29 @@ Los proyectos también se publican desde el Studio:
    del proyecto**.
 4. Pulsa **Publish**.
 
-El listado de `/proyectos` y `/en/projects` se ordena por **fecha de inicio**, del
-más próximo al más lejano. El primer proyecto visible se usa como **proyecto
-destacado en Inicio**, así que al publicar uno nuevo con fecha anterior el inicio
-y el listado se reordenan solos.
+El sitio clasifica cada proyecto automáticamente:
 
-- Si un proyecto tiene **fecha de fin**, deja de mostrarse automáticamente cuando
-  esa fecha ya pasó.
-- Si la dejas vacía, permanece visible hasta que lo elimines o le pongas fin.
+- **Próximo:** su fecha de inicio es futura. El más cercano aparece destacado en
+  Inicio como próxima brigada.
+- **En curso:** ya empezó y todavía no terminó. Aparece en el listado de
+  `/proyectos` y `/en/projects`.
+- **Finalizado:** marca **Proyecto finalizado** o pon una **Fecha de fin** ya
+  pasada. Deja de contarse como próximo y pasa a **Resultados** cuando publiques
+  su texto.
+
+Para publicar los resultados de una brigada:
+
+1. Abre el proyecto y marca **Proyecto finalizado**.
+2. Llena **Fecha del informe de resultados**, **Resultados** y, si quieres,
+   **Fotos de resultados**.
+3. Pulsa **Publish**. El webhook reconstruye Vercel y el resultado aparece en
+   Inicio y en `/proyectos#resultados`.
+
+Si no hay próxima brigada, el Inicio muestra el resultado más reciente; si aún no
+hay resultados publicados, muestra la campaña activa.
+
 - Las imágenes se suben al Studio y se sirven optimizadas desde el CDN de Sanity.
-- La descripción admite **negritas** con la sintaxis `**texto**`.
+- La descripción y los resultados admiten **negritas** con la sintaxis `**texto**`.
 
 Mientras Sanity no esté configurado, el sitio usa los proyectos locales de
 `src/data/content/*.ts` como respaldo.

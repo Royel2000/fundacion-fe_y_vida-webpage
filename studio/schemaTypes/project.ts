@@ -21,6 +21,31 @@ const imageWithAlt = (
     ],
   })
 
+const imageList = (
+  name: string,
+  title: string,
+  description?: string,
+) =>
+  defineField({
+    name,
+    title,
+    type: 'array',
+    of: [
+      defineArrayMember({
+        type: 'image',
+        options: { hotspot: true },
+        fields: [
+          defineField({
+            name: 'alt',
+            title: 'Texto alternativo',
+            type: 'string',
+          }),
+        ],
+      }),
+    ],
+    description,
+  })
+
 export const project = defineType({
   name: 'project',
   title: 'Proyecto',
@@ -52,7 +77,7 @@ export const project = defineType({
       type: 'date',
       initialValue: () => new Date().toISOString().slice(0, 10),
       description:
-        'El sitio ordena los proyectos de esta fecha de más próxima a más lejana. El primero aparece destacado en Inicio.',
+        'El proyecto con la fecha futura más cercana se muestra automáticamente en Inicio como próxima brigada.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -60,7 +85,15 @@ export const project = defineType({
       title: 'Fecha de fin',
       type: 'date',
       description:
-        'Opcional. Cuando pasa esta fecha, el proyecto deja de mostrarse automáticamente. Si lo dejas vacío, permanece visible hasta que lo elimines.',
+        'Cuando pasa esta fecha, el proyecto deja de contarse como próximo y pasa a la sección de resultados.',
+    }),
+    defineField({
+      name: 'completed',
+      title: 'Proyecto finalizado',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Márcalo cuando la brigada ya se realizó. Lo saca de próximos proyectos aunque todavía no tengas fecha de fin.',
     }),
     defineField({
       name: 'status',
@@ -106,25 +139,11 @@ export const project = defineType({
       'Logo o distintivo',
       'Opcional. Se muestra como una insignia sobre la imagen principal.',
     ),
-    defineField({
-      name: 'gallery',
-      title: 'Galería',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'image',
-          options: { hotspot: true },
-          fields: [
-            defineField({
-              name: 'alt',
-              title: 'Texto alternativo',
-              type: 'string',
-            }),
-          ],
-        }),
-      ],
-      description: 'Opcional. Se muestran hasta cuatro imágenes pequeñas.',
-    }),
+    imageList(
+      'gallery',
+      'Galería',
+      'Opcional. Fotos del proyecto antes o durante la brigada. Se muestran hasta cuatro.',
+    ),
     defineField({
       name: 'needs',
       title: 'Necesidades del proyecto',
@@ -133,6 +152,26 @@ export const project = defineType({
       description:
         'Opcional. Lista de apoyos que se muestran en el proyecto destacado del inicio.',
     }),
+    defineField({
+      name: 'reportDate',
+      title: 'Fecha del informe de resultados',
+      type: 'date',
+      description:
+        'Fecha que se muestra junto a los resultados. Si la dejas vacía, se usa la fecha de fin o de inicio.',
+    }),
+    defineField({
+      name: 'results',
+      title: 'Resultados',
+      type: 'text',
+      rows: 6,
+      description:
+        'Lo que se logró: personas atendidas, entregas, testimonios. Puedes usar **negritas** con **texto**. Al publicarlo aparece en Inicio y en Resultados.',
+    }),
+    imageList(
+      'resultsImages',
+      'Fotos de resultados',
+      'Opcional. La primera se usa como imagen principal del resultado; el resto forma la galería.',
+    ),
   ],
   orderings: [
     {

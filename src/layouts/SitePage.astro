@@ -19,7 +19,7 @@ import NotesList from '../components/NotesList.astro';
 import Footer from '../components/Footer.astro';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
 import { fetchNotes } from '../lib/posts';
-import { fetchProjects } from '../lib/projects';
+import { fetchProjects, partitionProjects } from '../lib/projects';
 
 interface Props {
   locale: Locale;
@@ -31,6 +31,7 @@ const content = await getContent(locale);
 const notes = page === 'notes' ? await fetchNotes(locale) : [];
 const projects =
   page === 'home' || page === 'projects' ? await fetchProjects(locale) : null;
+const projectGroups = projects ? partitionProjects(projects) : null;
 const meta = content.meta[page];
 
 type SubPage = Exclude<PageKey, 'home'>;
@@ -59,8 +60,12 @@ function ctaDescription(key: SubPage): string {
         <Hero content={content} locale={locale} />
         <About content={content} />
         <Programs content={content} locale={locale} />
-        {(projects === null || projects.length > 0) && (
-          <Project content={content} locale={locale} project={projects?.[0] ?? null} />
+        {(projectGroups === null || projectGroups.featured !== null) && (
+          <Project
+            content={content}
+            locale={locale}
+            project={projectGroups?.featured ?? null}
+          />
         )}
         <Team content={content} />
         <FAQ content={content} />

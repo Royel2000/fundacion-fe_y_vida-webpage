@@ -12,6 +12,8 @@ import { localizePath, type Locale } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
 import {
   formatProjectDates,
+  formatSimpleDate,
+  partitionProjects,
   projectImageUrl,
   projectsUi,
   type Project,
@@ -40,6 +42,12 @@ const copy = content.home.upcoming;
 const donateHref = localizePath(locale, 'donate');
 const ui = projectsUi[locale];
 
+const groups = projects ? partitionProjects(projects) : null;
+const activeProjects = groups ? [...groups.upcoming, ...groups.active] : null;
+const resultProjects = groups
+  ? groups.completed.filter((project) => Boolean(project.results))
+  : [];
+
 interface CardView {
   title: string;
   location: string;
@@ -58,8 +66,8 @@ interface CardView {
   galleryLocal: ImageMetadata[];
 }
 
-const cards: CardView[] = projects
-  ? projects.map((project) => ({
+const cards: CardView[] = activeProjects
+  ? activeProjects.map((project) => ({
       title: project.title,
       location: project.location ?? '',
       status: project.status ?? '',
@@ -98,7 +106,39 @@ const cards: CardView[] = projects
         .filter((image): image is ImageMetadata => Boolean(image)),
     }));
 
-const isEmpty = projects !== null && cards.length === 0;
+interface ResultCardView {
+  title: string;
+  dateLabel: string;
+  dateValue: string;
+  body: string;
+  imageUrl: string | null;
+  imageAlt: string;
+  imageFit: 'cover' | 'contain';
+  galleryUrls: string[];
+}
+
+const resultCards: ResultCardView[] = resultProjects.map((project) => {
+  const hero = project.resultsImages?.[0] ?? project.image;
+  const dateValue = project.reportDate ?? project.endDate ?? project.startDate;
+  const gallery = project.resultsImages?.length
+    ? project.resultsImages
+    : project.gallery ?? [];
+
+  return {
+    title: project.title,
+    dateLabel: formatSimpleDate(dateValue, locale),
+    dateValue,
+    body: project.results ?? project.description,
+    imageUrl: projectImageUrl(hero, 900),
+    imageAlt: hero?.alt ?? project.title,
+    imageFit: project.imageFit ?? 'cover',
+    galleryUrls: gallery
+      .map((image) => projectImageUrl(image, 400))
+      .filter((url): url is string => Boolean(url)),
+  };
+});
+
+const isEmpty = projects !== null && cards.length === 0 && resultCards.length === 0;
 ---
 
 <section class="section-pad bg-sand">
@@ -126,138 +166,218 @@ const isEmpty = projects !== null && cards.length === 0;
         {ui.empty}
       </p>
     ) : (
-      <div class:list={['grid gap-6 lg:grid-cols-2', showHeading && 'mt-12']}>
-        {cards.map((card) => (
-          <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream">
-            <div class="relative aspect-[16/10] overflow-hidden bg-sand">
-              {card.imageUrl ? (
-                <img
-                  src={card.imageUrl}
-                  alt={card.imageAlt}
-                  class:list={[
-                    'h-full w-full transition duration-700 group-hover:scale-105',
-                    card.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
-                  ]}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : card.localImage ? (
-                <Image
-                  src={card.localImage}
-                  alt={card.imageAlt}
-                  class:list={[
-                    'h-full w-full transition duration-700 group-hover:scale-105',
-                    card.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
-                  ]}
-                  widths={[500, 800, 1100]}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  layout="none"
-                  quality={82}
-                  loading="lazy"
-                />
-              ) : null}
-
-              {card.logoUrl ? (
-                <span class="absolute left-4 top-4 rounded-xl bg-cream/95 px-3 py-2 shadow-sm backdrop-blur">
+      cards.length > 0 && (
+        <div class:list={['grid gap-6 lg:grid-cols-2', showHeading && 'mt-12']}>
+          {cards.map((card) => (
+            <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream">
+              <div class="relative aspect-[16/10] overflow-hidden bg-sand">
+                {card.imageUrl ? (
                   <img
-                    src={card.logoUrl}
-                    alt={card.logoAlt}
-                    class="h-6 w-auto"
+                    src={card.imageUrl}
+                    alt={card.imageAlt}
+                    class:list={[
+                      'h-full w-full transition duration-700 group-hover:scale-105',
+                      card.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
+                    ]}
                     loading="lazy"
                     decoding="async"
                   />
-                </span>
-              ) : card.localLogo ? (
-                <span class="absolute left-4 top-4 rounded-xl bg-cream/95 px-3 py-2 shadow-sm backdrop-blur">
+                ) : card.localImage ? (
                   <Image
-                    src={card.localLogo}
-                    alt={card.logoAlt}
-                    class="h-6 w-auto"
-                    widths={[80, 160]}
-                    sizes="160px"
+                    src={card.localImage}
+                    alt={card.imageAlt}
+                    class:list={[
+                      'h-full w-full transition duration-700 group-hover:scale-105',
+                      card.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
+                    ]}
+                    widths={[500, 800, 1100]}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
                     layout="none"
-                    quality={85}
+                    quality={82}
                     loading="lazy"
                   />
-                </span>
-              ) : null}
-            </div>
+                ) : null}
 
-            <div class="flex flex-1 flex-col p-6 sm:p-8">
-              <div class="flex flex-wrap items-center gap-3">
-                {card.status && (
-                  <span class="rounded-full bg-sand px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-olive">
-                    {card.status}
+                {card.logoUrl ? (
+                  <span class="absolute left-4 top-4 rounded-xl bg-cream/95 px-3 py-2 shadow-sm backdrop-blur">
+                    <img
+                      src={card.logoUrl}
+                      alt={card.logoAlt}
+                      class="h-6 w-auto"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
-                )}
-                {card.location && (
-                  <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">
-                    {card.location}
+                ) : card.localLogo ? (
+                  <span class="absolute left-4 top-4 rounded-xl bg-cream/95 px-3 py-2 shadow-sm backdrop-blur">
+                    <Image
+                      src={card.localLogo}
+                      alt={card.logoAlt}
+                      class="h-6 w-auto"
+                      widths={[80, 160]}
+                      sizes="160px"
+                      layout="none"
+                      quality={85}
+                      loading="lazy"
+                    />
                   </span>
+                ) : null}
+              </div>
+
+              <div class="flex flex-1 flex-col p-6 sm:p-8">
+                <div class="flex flex-wrap items-center gap-3">
+                  {card.status && (
+                    <span class="rounded-full bg-sand px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-olive">
+                      {card.status}
+                    </span>
+                  )}
+                  {card.location && (
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">
+                      {card.location}
+                    </span>
+                  )}
+                  {card.dateLabel && (
+                    <time
+                      datetime={card.startDate}
+                      class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40"
+                    >
+                      {card.dateLabel}
+                    </time>
+                  )}
+                </div>
+
+                <h3 class="mt-4 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
+                  {card.title}
+                </h3>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/60">
+                  <Fragment set:html={renderInline(card.description)} />
+                </p>
+
+                {(card.galleryUrls.length > 0 || card.galleryLocal.length > 0) && (
+                  <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {card.galleryUrls.length > 0
+                      ? card.galleryUrls.slice(0, 4).map((galleryImage) => (
+                          <img
+                            src={galleryImage}
+                            alt={card.title}
+                            class="aspect-square w-full rounded-xl object-cover"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ))
+                      : card.galleryLocal.slice(0, 4).map((galleryImage) => (
+                          <Image
+                            src={galleryImage}
+                            alt={card.title}
+                            class="aspect-square w-full rounded-xl object-cover"
+                            widths={[160, 240, 320]}
+                            sizes="(min-width: 1024px) 15vw, 30vw"
+                            layout="none"
+                            quality={78}
+                            loading="lazy"
+                          />
+                        ))}
+                  </div>
                 )}
-                {card.dateLabel && (
+
+                <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <a
+                    href={donateHref}
+                    class="inline-flex w-fit items-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-olive"
+                  >
+                    {content.common.wantSupport}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href={`mailto:${content.site.email}?subject=${encodeURIComponent(`${content.common.moreInfo}: ${card.title}`)}`}
+                    class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition hover:text-forest"
+                  >
+                    {content.common.moreInfo}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )
+    )}
+
+    {resultCards.length > 0 && (
+      <div id="resultados" class:list={['border-t border-forest/10 pt-14', showHeading ? 'mt-16' : 'mt-0']}>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="eyebrow text-olive">{ui.resultsEyebrow}</p>
+            <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.03] tracking-tight text-forest">
+              {ui.resultsTitle}
+            </h2>
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink/60">
+              {ui.resultsDescription}
+            </p>
+          </div>
+          <a
+            href={donateHref}
+            class="inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition hover:text-forest"
+          >
+            {copy.cta}
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-2">
+          {resultCards.map((card) => (
+            <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream">
+              <div class="relative aspect-[16/10] overflow-hidden bg-sand">
+                {card.imageUrl ? (
+                  <img
+                    src={card.imageUrl}
+                    alt={card.imageAlt}
+                    class:list={[
+                      'h-full w-full transition duration-700 group-hover:scale-105',
+                      card.imageFit === 'contain' ? 'object-contain p-8 sm:p-12' : 'object-cover',
+                    ]}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
+                <span class="absolute left-4 top-4 rounded-full bg-cream/95 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-forest backdrop-blur">
+                  {ui.resultsBadge}
+                </span>
+              </div>
+
+              <div class="flex flex-1 flex-col p-6 sm:p-8">
+                <div class="flex flex-wrap items-center gap-3">
                   <time
-                    datetime={card.startDate}
+                    datetime={card.dateValue}
                     class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40"
                   >
                     {card.dateLabel}
                   </time>
+                </div>
+                <h3 class="mt-4 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
+                  {card.title}
+                </h3>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/60">
+                  <Fragment set:html={renderInline(card.body)} />
+                </p>
+
+                {card.galleryUrls.length > 0 && (
+                  <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {card.galleryUrls.slice(0, 4).map((galleryImage) => (
+                      <img
+                        src={galleryImage}
+                        alt={card.title}
+                        class="aspect-square w-full rounded-xl object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
-
-              <h3 class="mt-4 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
-                {card.title}
-              </h3>
-              <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/60">
-                <Fragment set:html={renderInline(card.description)} />
-              </p>
-
-              {(card.galleryUrls.length > 0 || card.galleryLocal.length > 0) && (
-                <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {card.galleryUrls.length > 0
-                    ? card.galleryUrls.slice(0, 4).map((galleryImage) => (
-                        <img
-                          src={galleryImage}
-                          alt={card.title}
-                          class="aspect-square w-full rounded-xl object-cover"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ))
-                    : card.galleryLocal.slice(0, 4).map((galleryImage) => (
-                        <Image
-                          src={galleryImage}
-                          alt={card.title}
-                          class="aspect-square w-full rounded-xl object-cover"
-                          widths={[160, 240, 320]}
-                          sizes="(min-width: 1024px) 15vw, 30vw"
-                          layout="none"
-                          quality={78}
-                          loading="lazy"
-                        />
-                      ))}
-                </div>
-              )}
-
-              <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a
-                  href={donateHref}
-                  class="inline-flex w-fit items-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-olive"
-                >
-                  {content.common.wantSupport}
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a
-                  href={`mailto:${content.site.email}?subject=${encodeURIComponent(`${content.common.moreInfo}: ${card.title}`)}`}
-                  class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition hover:text-forest"
-                >
-                  {content.common.moreInfo}
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
       </div>
     )}
   </div>
