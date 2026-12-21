@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import LogoImage from '../assets/images/logo.png';
+import LogoImageEn from '../assets/images/logo-lockup-en.png';
 import { localizePath, type Locale } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
@@ -11,6 +12,9 @@ interface Props {
 }
 
 const { content, locale } = Astro.props;
+const logo = locale === 'es' ? LogoImage : LogoImageEn;
+const logoWidth = locale === 'es' ? 180 : 224;
+const logoHeight = locale === 'es' ? 60 : 64;
 const year = new Date().getFullYear();
 const homeHref = localizePath(locale, 'home');
 const contactHref = localizePath(locale, 'contact');
@@ -29,10 +33,10 @@ const legalLinks = [
       <div>
         <a href={homeHref} class="flex items-center gap-3">
           <Image
-            src={LogoImage}
+            src={logo}
             alt={content.site.legalName}
-            width={180}
-            height={60}
+            width={logoWidth}
+            height={logoHeight}
             densities={[1, 2, 3]}
             loading="lazy"
             class="h-auto w-fit"
