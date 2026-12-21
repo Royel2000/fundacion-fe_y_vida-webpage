@@ -1,9 +1,9 @@
-export const locales = ['es', 'en', 'pt', 'fr', 'de'] as const;
+export const locales = ['es', 'en'] as const;
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = 'es';
 
-export const pageKeys = ['home', 'about', 'programs', 'projects', 'team', 'contact', 'donate'] as const;
+export const pageKeys = ['home', 'about', 'programs', 'projects', 'team', 'contact', 'donate', 'notes'] as const;
 export type PageKey = (typeof pageKeys)[number];
 
 export interface NavItem {
@@ -60,6 +60,16 @@ export interface CommonCopy {
   joinUs: string;
 }
 
+export type HeroBackgroundSource = 'image' | 'local' | 'youtube';
+
+export interface HeroBackground {
+  source: HeroBackgroundSource;
+  /** Ruta o URL de un video propio, por ejemplo `/videos/hero.mp4`. */
+  localUrl: string;
+  /** URL de YouTube normal, corta, embed o Shorts. */
+  youtubeUrl: string;
+}
+
 export interface HomeCopy {
   hero: {
     titleTop: string;
@@ -67,6 +77,7 @@ export interface HomeCopy {
     description: string;
     primaryCta: string;
     secondaryCta: string;
+    backgroundVideo?: HeroBackground;
   };
   about: {
     eyebrow: string;
@@ -291,6 +302,7 @@ export interface SiteContent {
     team: PageCopy;
     contact: ContactPageCopy;
     donate: DonatePageCopy;
+    notes: PageCopy;
   };
   donationForm: DonationFormCopy;
   footer: FooterCopy;

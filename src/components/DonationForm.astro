@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 import {
   donationCurrencies,
@@ -47,7 +48,7 @@ const defaultAmounts: Record<DonationCurrency, number> = {
           {copy.title}
         </h2>
         <p class="mt-5 max-w-xl text-sm leading-relaxed text-ink/60 sm:text-base">
-          {copy.description}
+          <Fragment set:html={renderInline(copy.description)} />
         </p>
 
         <div class="mt-8 space-y-4">
@@ -58,7 +59,7 @@ const defaultAmounts: Record<DonationCurrency, number> = {
                 <path d="M8 11V8a4 4 0 0 1 8 0v3" />
               </svg>
             </span>
-            <p class="text-xs leading-relaxed text-ink/55">{copy.secureNote}</p>
+            <p class="text-xs leading-relaxed text-ink/55"><Fragment set:html={renderInline(copy.secureNote)} /></p>
           </div>
 
           <p
@@ -66,7 +67,7 @@ const defaultAmounts: Record<DonationCurrency, number> = {
             hidden
             class="max-w-xl rounded-2xl border border-olive/15 bg-olive/5 p-4 text-xs leading-relaxed text-forest/75"
           >
-            {copy.monthlyNote}
+            <Fragment set:html={renderInline(copy.monthlyNote)} />
           </p>
         </div>
       </div>
@@ -85,7 +86,7 @@ const defaultAmounts: Record<DonationCurrency, number> = {
       >
         {!configured && (
           <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">
-            {copy.configMissing}
+            <Fragment set:html={renderInline(copy.configMissing)} />
           </div>
         )}
 
@@ -530,10 +531,17 @@ const defaultAmounts: Record<DonationCurrency, number> = {
 
 <style>
   [data-donation-root] [data-amount][data-active='true'],
-  [data-donation-root] [data-currency][data-active='true'],
   [data-donation-root] [data-frequency][data-active='true'] {
     background-color: var(--color-forest);
     border-color: var(--color-forest);
     color: var(--color-cream);
+  }
+
+  /* La moneda activa usa un color distinto para que se identifique de un vistazo. */
+  [data-donation-root] [data-currency][data-active='true'] {
+    background-color: var(--color-olive);
+    border-color: var(--color-olive);
+    color: var(--color-cream);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-olive) 25%, transparent);
   }
 </style>

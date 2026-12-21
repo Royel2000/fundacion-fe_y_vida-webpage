@@ -4,6 +4,7 @@ import historyHero from '../assets/images/history/history-hero.jpg';
 import history2 from '../assets/images/history/history-2.jpg';
 import history3 from '../assets/images/history/history-3.jpg';
 import history4 from '../assets/images/history/history-4.jpg';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -22,11 +23,15 @@ const copy = content.history;
         <h2 class="mt-5 max-w-xl font-display text-[clamp(2.1rem,4.2vw,3.4rem)] font-semibold leading-[1.02] tracking-tight text-forest">
           {copy.title}
         </h2>
-        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink/70">{copy.intro}</p>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink/70">
+          <Fragment set:html={renderInline(copy.intro)} />
+        </p>
 
         <div class="mt-8 space-y-5">
           {copy.paragraphs.map((paragraph) => (
-            <p class="max-w-2xl text-sm leading-relaxed text-ink/60">{paragraph}</p>
+            <p class="max-w-2xl text-sm leading-relaxed text-ink/60">
+              <Fragment set:html={renderInline(paragraph)} />
+            </p>
           ))}
         </div>
 
@@ -40,7 +45,7 @@ const copy = content.history;
         </div>
 
         <blockquote class="mt-8 max-w-xl border-l-2 border-olive pl-5 font-display text-2xl font-medium leading-snug tracking-tight text-forest">
-          {copy.closing}
+          <Fragment set:html={renderInline(copy.closing)} />
         </blockquote>
       </div>
 

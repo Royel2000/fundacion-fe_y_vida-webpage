@@ -1,5 +1,6 @@
 ---
 import { localizePath, type Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -21,7 +22,7 @@ const donateHref = localizePath(locale, 'donate');
           {copy.sectionTitle}
         </h2>
         <p class="mt-5 max-w-lg text-sm leading-relaxed text-ink/60">
-          {copy.sectionDescription}
+          <Fragment set:html={renderInline(copy.sectionDescription)} />
         </p>
 
         <div class="mt-8 space-y-3">
@@ -72,7 +73,7 @@ const donateHref = localizePath(locale, 'donate');
           >
             <div>
               <h3 class="font-display text-xl font-medium tracking-tight text-forest">{reason.title}</h3>
-              <p class="mt-2 max-w-md text-sm leading-relaxed text-ink/60">{reason.description}</p>
+              <p class="mt-2 max-w-md text-sm leading-relaxed text-ink/60"><Fragment set:html={renderInline(reason.description)} /></p>
             </div>
             <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/15 text-forest transition group-hover:border-olive/40 group-hover:bg-cream" aria-hidden="true">
               →

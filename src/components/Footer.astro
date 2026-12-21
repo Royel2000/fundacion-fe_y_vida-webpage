@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import LogoImage from '../assets/images/logo.webp';
 import { localizePath, type Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -32,7 +33,7 @@ const programsHref = localizePath(locale, 'programs');
           />
         </a>
         <p class="mt-6 max-w-xs text-sm leading-relaxed text-cream/55">
-          {content.footer.description}
+          <Fragment set:html={renderInline(content.footer.description)} />
         </p>
       </div>
 

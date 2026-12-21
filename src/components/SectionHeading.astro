@@ -1,4 +1,6 @@
 ---
+import { renderInline } from '../lib/richText';
+
 interface Props {
   eyebrow?: string;
   index?: string;
@@ -41,7 +43,7 @@ const { eyebrow, index, title, description, align = 'left', dark = false } = Ast
         dark ? 'text-cream/70' : 'text-ink/65',
       ]}
     >
-      {description}
+      <Fragment set:html={renderInline(description)} />
     </p>
   )}
 </div>

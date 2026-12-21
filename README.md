@@ -59,11 +59,11 @@ SPEI manual.
 
 - [ ] Crear el proyecto en <https://www.sanity.io> (el plan Free alcanza para una persona; el panel siempre pide login).
 - [ ] Crear el dataset `production`.
-- [ ] Definir el esquema de publicaciones y montar el Studio (esto todavía **no** está implementado: hoy el repo solo lee `siteContent`).
+- [x] Definir los esquemas de contenido, notas y proyectos, y montar el Studio.
 - [ ] Invitar a las personas que editarán; cada una entra con su propia cuenta.
 - [ ] Configurar CORS para el dominio del sitio.
 - [ ] Agregar `SANITY_PROJECT_ID` y `SANITY_DATASET` (y `SANITY_READ_TOKEN` si el dataset es privado).
-- [ ] Crear un webhook Sanity → Vercel para reconstruir al publicar.
+- [x] Crear un webhook Sanity → Vercel para reconstruir al publicar.
 - [ ] Decidir si el contenido general se queda en los archivos locales o se migra al panel.
 
 ### 4. Vercel y dominio (obligatorio)
@@ -121,7 +121,7 @@ SPEI manual.
     │   ├── global.css      # Tailwind 4 + tema, contenedor, secciones y marquee
     │   ├── images/         # hero, programas, historia, proyectos y equipo (JPEG fuente)
     │   └── originals/      # AVIF originales (no se publican)
-    ├── data/content/       # contenido por idioma: es, en, pt, fr, de + tipos
+    ├── data/content/       # contenido por idioma: es, en + tipos
     ├── lib/
     │   ├── i18n.ts         # locales, rutas, detección y enlaces alternos
     │   ├── donations.ts    # montos, monedas, límites y textos del donativo
@@ -159,8 +159,8 @@ SPEI manual.
         ├── api/
         │   └── create-donation-session.ts # sesión embebida de Stripe (serverless)
         └── [lang]/
-            ├── index.astro  # /en, /pt, /fr, /de
-            └── [page].astro # /en/about, /pt/sobre, /fr/a-propos...
+            ├── index.astro  # /en
+            └── [page].astro # /en/about, /en/programs...
 ```
 
 Las páginas en español son envoltorios de `SitePage.astro`; las rutas de los
@@ -168,18 +168,18 @@ demás idiomas se generan con `getStaticPaths` a partir de `src/lib/i18n.ts`.
 
 ## Idiomas y rutas
 
-Idiomas disponibles: **es** (por defecto), **en**, **pt**, **fr** y **de**.
-El español vive en la raíz y el resto lleva prefijo:
+Idiomas disponibles: **es** (por defecto) y **en**. El español vive en la raíz
+y el inglés lleva prefijo `/en`:
 
-| Página   | Español     | English     | Português    | Français          | Deutsch         |
-| -------- | ----------- | ----------- | ------------ | ----------------- | --------------- |
-| Inicio   | `/`         | `/en`       | `/pt`        | `/fr`             | `/de`           |
-| Nosotros | `/nosotros` | `/en/about` | `/pt/sobre`  | `/fr/a-propos`    | `/de/ueber-uns` |
-| Programas| `/programas`| `/en/programs` | `/pt/programas` | `/fr/programmes` | `/de/programme` |
-| Proyectos| `/proyectos`| `/en/projects` | `/pt/projetos` | `/fr/projets`   | `/de/projekte`  |
-| Equipo   | `/equipo`   | `/en/team`  | `/pt/equipe` | `/fr/equipe`      | `/de/team`      |
-| Contacto | `/contacto` | `/en/contact` | `/pt/contato` | `/fr/contact`   | `/de/kontakt`   |
-| Donar    | `/donar`    | `/en/donate`| `/pt/doar`   | `/fr/faire-un-don`| `/de/spenden`   |
+| Página   | Español      | English         |
+| -------- | ------------ | --------------- |
+| Inicio   | `/`          | `/en`           |
+| Nosotros | `/nosotros`  | `/en/about`     |
+| Programas| `/programas` | `/en/programs`  |
+| Proyectos| `/proyectos` | `/en/projects`  |
+| Equipo   | `/equipo`    | `/en/team`      |
+| Contacto | `/contacto`  | `/en/contact`   |
+| Donar    | `/donar`     | `/en/donate`    |
 
 El selector de idioma del navbar enlaza a la misma página en cada locale y
 `Layout.astro` emite `hreflang`, `canonical` y `x-default`.
@@ -221,6 +221,23 @@ Para añadir o cambiar un idioma:
   los textos, en `donationForm` de cada archivo de contenido. WhyDonate, Zelle y
   PayPal siguen disponibles como métodos alternativos mediante `donationUrl`,
   `zelleUrl`, `donationEmail` y las variables `PUBLIC_PAYPAL_*`.
+
+### Negritas dentro de un párrafo
+
+Los campos de texto permiten resaltar palabras con la sintaxis `**texto**`:
+
+```text
+Trabajamos de la mano con **voluntarios, iglesias y colaboradores**
+para que cada aportación se convierta en una oportunidad de servir.
+```
+
+Funciona tanto en Sanity como en los archivos locales de contenido. El HTML se
+escapa antes de convertir los marcadores, así que solo se genera `<strong>` y no
+se permite HTML arbitrario. La conversión vive en `src/lib/richText.ts` y se
+aplica a descripciones, párrafos, respuestas de FAQ y notas.
+
+Si editas en Sanity, recuerda **publicar** el documento y volver a desplegar
+(el contenido se lee en build time).
 
 ## Donativos con Stripe
 
@@ -341,6 +358,79 @@ El merge es profundo: los objetos se combinan y los arrays no vacíos reemplazan
 al contenido local. Si Sanity falla o no está configurado, se usa el contenido
 local sin romper el build.
 
+El Studio vive en `studio/` y ya incluye los esquemas `siteContent`, `post` y
+`project`.
+Consulta [`studio/README.md`](studio/README.md) para configurarlo, importar el
+contenido local y publicarlo. En Vercel solo se necesitan las variables
+`SANITY_*`; el Studio se publica aparte con `npm run studio:deploy`.
+
+### Notas y publicaciones
+
+Cualquier persona con una cuenta de Sanity invitada al proyecto puede publicar
+notas sin tocar el código:
+
+1. Entra al Studio y elige **Create new → Nota**.
+2. Completa **Título**, **Idioma**, **Slug** (se genera desde el título), **Fecha
+   de publicación**, **Resumen**, **Imagen de portada** y **Contenido**.
+3. Pulsa **Publish**. El webhook `Vercel deploy` reconstruye el sitio y la nota
+   aparece en `/notas` (español) o `/en/notes` (inglés).
+
+El **Contenido** usa Portable Text: permite negritas, cursivas, enlaces,
+subtítulos, listas y citas desde botones, sin escribir `**`.
+
+Las notas se leen en build time desde Sanity (`_type == "post"`). La portada se
+sirve optimizada desde el CDN de Sanity. Si no hay notas publicadas, el listado
+muestra un aviso y no se genera ninguna página de detalle.
+
+### Próximos proyectos
+
+Los proyectos también se publican desde el Studio:
+
+1. Elige **Create new → Proyecto**.
+2. Completa **Título**, **Idioma**, **Fecha de inicio**, **Estado**, **Ubicación**,
+   **Descripción** e **Imagen principal**.
+3. Opcional: **Fecha de fin**, **Logo o distintivo**, **Galería** y **Necesidades
+   del proyecto**.
+4. Pulsa **Publish**.
+
+El listado de `/proyectos` y `/en/projects` se ordena por **fecha de inicio**, del
+más próximo al más lejano. El primer proyecto visible se usa como **proyecto
+destacado en Inicio**, así que al publicar uno nuevo con fecha anterior el inicio
+y el listado se reordenan solos.
+
+- Si un proyecto tiene **fecha de fin**, deja de mostrarse automáticamente cuando
+  esa fecha ya pasó.
+- Si la dejas vacía, permanece visible hasta que lo elimines o le pongas fin.
+- Las imágenes se suben al Studio y se sirven optimizadas desde el CDN de Sanity.
+- La descripción admite **negritas** con la sintaxis `**texto**`.
+
+Mientras Sanity no esté configurado, el sitio usa los proyectos locales de
+`src/data/content/*.ts` como respaldo.
+
+### Video de fondo del hero
+
+El hero de Inicio puede usar una imagen (predeterminada), un video local o un
+video de YouTube. En el Studio abre **Contenido del sitio → Español/English →
+Inicio → Hero → Fondo del hero** y elige **Tipo de fondo**:
+
+- **Imagen**: usa `src/assets/images/Hero.jpg`.
+- **Video local**: escribe la ruta del archivo en `public/videos`, por ejemplo
+  `/videos/hero.mp4`. Consulta `public/videos/LEEME.md` para los formatos
+  recomendados.
+- **Video de YouTube**: pega el enlace normal, corto, embed o Shorts. El video
+  debe ser público o no listado; se reproduce silenciado, en bucle y sin
+  controles.
+
+El video local se reproduce con `autoplay`, `muted`, `loop` y `playsinline`, y
+usa la imagen del hero como póster mientras carga. Si falta el archivo o el
+enlace de YouTube no es válido, el sitio vuelve a mostrar la imagen. En móvil,
+los navegadores pueden pausar el video automático para ahorrar datos; el póster
+sigue visible.
+
+El video local se sirve desde el propio dominio y suma peso al despliegue. Si
+supera ~10 MB, comprímelo o alójalo en un CDN y pega la URL completa en el mismo
+campo.
+
 ## Despliegue en Vercel
 
 1. Sube el repositorio a GitHub/GitLab.
@@ -368,7 +458,7 @@ npm run build   # genera dist/
 - [ ] Completar la checklist de cuentas y vinculaciones (arriba)
 - [ ] Formulario de contacto funcional (Formspree, Resend o Vercel Functions)
 - [ ] Webhook de Stripe para registrar donativos y enviar recibos
-- [ ] Sección de publicaciones con Sanity: listado, detalle, idiomas y webhook
+- [x] Sección de publicaciones con Sanity: listado, detalle, idiomas y webhook
 - [ ] Aviso de privacidad, términos y política de reembolsos
 - [ ] Open Graph por página
 - [ ] Detalle individual por proyecto/brigada

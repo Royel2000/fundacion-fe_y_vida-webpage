@@ -1,5 +1,6 @@
 ---
 import { localizePath, type Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -43,7 +44,7 @@ const homeHref = localizePath(locale, 'home');
 
     {description && (
       <p class="mt-5 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg">
-        {description}
+        <Fragment set:html={renderInline(description)} />
       </p>
     )}
   </div>

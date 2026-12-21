@@ -1,0 +1,170 @@
+---
+import { toHTML } from '@portabletext/to-html';
+import Layout from './Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PageCTA from '../components/PageCTA.astro';
+import Footer from '../components/Footer.astro';
+import { localizePath, type Locale } from '../lib/i18n';
+import { formatNoteDate, notesUi } from '../lib/notes';
+import { noteImageUrl, type Note } from '../lib/posts';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  note: Note;
+  locale: Locale;
+  content: SiteContent;
+}
+
+const { note, locale, content } = Astro.props;
+const copy = content.pages.notes;
+const ui = notesUi[locale];
+const listHref = localizePath(locale, 'notes');
+const cover = noteImageUrl(note.coverImage, 1600);
+const coverSmall = noteImageUrl(note.coverImage, 800);
+const bodyHtml = toHTML(note.body ?? []);
+const pageTitle = `${note.title} | ${content.site.legalName}`;
+---
+
+<Layout
+  title={pageTitle}
+  description={note.excerpt ?? content.meta.notes.description}
+  locale={locale}
+  page="notes"
+>
+  <Navbar content={content} locale={locale} page="notes" />
+  <main>
+    <PageHeader
+      content={content}
+      locale={locale}
+      eyebrow={copy.eyebrow}
+      index={copy.index}
+      title={note.title}
+      description={note.excerpt}
+    />
+
+    <article class="section-pad bg-cream">
+      <div class="container-page">
+        <div class="mx-auto max-w-3xl">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <a
+              href={listHref}
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive"
+            >
+              <span aria-hidden="true">←</span>
+              {ui.back}
+            </a>
+            <time
+              datetime={note.publishedAt}
+              class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45"
+            >
+              {formatNoteDate(note.publishedAt, locale)}
+            </time>
+          </div>
+
+          {cover && (
+            <img
+              src={cover}
+              srcset={coverSmall ? `${coverSmall} 800w, ${cover} 1600w` : undefined}
+              sizes="(min-width: 768px) 768px, 100vw"
+              alt={note.coverImage?.alt ?? note.title}
+              class="mt-8 w-full rounded-3xl object-cover"
+              loading="eager"
+            />
+          )}
+
+          <div class="note-body mt-10" set:html={bodyHtml} />
+        </div>
+      </div>
+    </article>
+
+    <PageCTA
+      content={content}
+      locale={locale}
+      title={copy.ctaTitle ?? copy.headerTitle}
+      description={copy.ctaDescription ?? copy.headerDescription}
+    />
+  </main>
+  <Footer content={content} locale={locale} />
+</Layout>
+
+<style>
+  .note-body :global(p) {
+    margin: 0 0 1.4rem;
+    color: rgb(19 35 47 / 0.72);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .note-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .note-body :global(h2) {
+    margin: 2.6rem 0 1rem;
+    color: var(--color-forest);
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .note-body :global(h3) {
+    margin: 2rem 0 0.8rem;
+    color: var(--color-forest);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .note-body :global(ul),
+  .note-body :global(ol) {
+    margin: 0 0 1.4rem;
+    padding-left: 1.5rem;
+  }
+
+  .note-body :global(ul) {
+    list-style: disc;
+  }
+
+  .note-body :global(ol) {
+    list-style: decimal;
+  }
+
+  .note-body :global(li) {
+    margin: 0.4rem 0;
+    color: rgb(19 35 47 / 0.72);
+    line-height: 1.75;
+  }
+
+  .note-body :global(strong) {
+    color: var(--color-forest);
+    font-weight: 600;
+  }
+
+  .note-body :global(em) {
+    font-style: italic;
+  }
+
+  .note-body :global(a) {
+    color: var(--color-olive);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .note-body :global(blockquote) {
+    margin: 2rem 0;
+    border-left: 2px solid var(--color-olive);
+    padding-left: 1.25rem;
+    color: var(--color-forest);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    line-height: 1.4;
+  }
+
+  .note-body :global(hr) {
+    margin: 2.5rem 0;
+    border-color: var(--color-line);
+  }
+</style>

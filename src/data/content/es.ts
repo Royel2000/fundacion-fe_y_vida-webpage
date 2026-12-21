@@ -27,6 +27,7 @@ export const es = {
       { label: 'Programas', page: 'programs' },
       { label: 'Proyectos', page: 'projects' },
       { label: 'Equipo', page: 'team' },
+      { label: 'Notas', page: 'notes' },
     ],
   },
   meta: {
@@ -65,6 +66,11 @@ export const es = {
       description:
         'Dona en línea con tarjeta (Stripe), PayPal, WhyDonate o Zelle desde Estados Unidos. Tu generosidad lleva fe, amor y esperanza.',
     },
+    notes: {
+      title: 'Notas | Fundación Fe y Vida',
+      description:
+        'Historias, noticias y avances de Fundación Fe y Vida en las comunidades que servimos.',
+    },
   },
   common: {
     home: 'Inicio',
@@ -96,13 +102,18 @@ export const es = {
         'Llevamos esperanza, compartimos el evangelio y servimos con amor a las familias y comunidades que más lo necesitan.',
       primaryCta: 'Quiero apoyar',
       secondaryCta: 'Ver proyectos',
+      backgroundVideo: {
+        source: 'image',
+        localUrl: '/videos/hero.mp4',
+        youtubeUrl: '',
+      },
     },
     about: {
       eyebrow: 'Nosotros',
       index: '01',
       title: 'Nuestra razón para servir',
       description:
-        'Compartimos el evangelio de Jesucristo y expresamos su amor con acciones que llevan esperanza y ayuda a quienes más lo necesitan.',
+        'Compartimos el evangelio de Jesucristo y expresamos su amor **con acciones que llevan esperanza y ayuda a quienes más lo necesitan.**',
       paragraph:
         'Fe y Vida nace del deseo de compartir lo que Dios ha puesto en nuestras manos: tiempo, conocimientos, recursos y vocación. Trabajamos de la mano con voluntarios, iglesias y colaboradores para que cada aportación se convierta en una oportunidad de servir al prójimo con amor, respeto y compasión.',
       missionTitle: 'Misión',
@@ -276,6 +287,16 @@ export const es = {
         'Cada aportación se convierte en alimento, salud, educación y esperanza. Si tienes dudas sobre tu donativo, escríbenos a',
       helpAfter: '.',
     },
+    notes: {
+      eyebrow: 'Notas',
+      index: '08',
+      headerTitle: 'Notas y publicaciones',
+      headerDescription:
+        'Historias, avances y noticias de lo que Dios está haciendo a través de la fundación.',
+      ctaTitle: 'Súmate a la misión',
+      ctaDescription:
+        'Tu oración, tiempo y apoyo hacen posible que lleguemos más lejos.',
+    },
   },
   donationForm: {
     eyebrow: 'Donación segura',
@@ -326,7 +347,6 @@ export const es = {
   values: ['Fe', 'Esperanza', 'Amor', 'Servicio', 'Compasión', 'Comunidad', 'Dignidad'],
   stats: [
     { value: '8–14', label: 'Diciembre · Brigada en Nayarit' },
-    { value: '4', label: 'Frentes de servicio' },
     { value: '100%', label: 'Compromiso y amor' },
   ],
   programs: [

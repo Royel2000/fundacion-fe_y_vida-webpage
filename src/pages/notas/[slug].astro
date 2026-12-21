@@ -1,0 +1,28 @@
+---
+import NotePage from '../../layouts/NotePage.astro';
+import { getContent } from '../../data/content';
+import { fetchNote, fetchNotes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const notes = await fetchNotes('es');
+
+  return notes.map((note) => ({
+    params: { slug: note.slug },
+    props: { slug: note.slug },
+  }));
+}
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const content = await getContent('es');
+const note = await fetchNote('es', slug);
+
+if (!note) {
+  throw new Error(`No se encontró la nota "${slug}".`);
+}
+---
+
+<NotePage note={note} locale="es" content={content} />

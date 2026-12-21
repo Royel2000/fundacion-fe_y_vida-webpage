@@ -12,13 +12,22 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "studio": "npm --prefix studio run dev",
+    "studio:install": "npm --prefix studio install",
+    "studio:build": "npm --prefix studio run build",
+    "studio:deploy": "npm --prefix studio run deploy",
+    "sanity:seed": "node --experimental-strip-types scripts/export-sanity-seed.mjs",
+    "sanity:webhook": "node scripts/setup-sanity-webhook.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/vercel": "^12.0.0",
     "@fontsource-variable/montserrat": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",
+    "@portabletext/to-html": "^6.0.0",
+    "@portabletext/types": "^4.0.3",
+    "@sanity/image-url": "^2.2.0",
     "@stripe/stripe-js": "^10.5.0",
     "@tailwindcss/vite": "^4.1.18",
     "@vercel/analytics": "^2.0.1",

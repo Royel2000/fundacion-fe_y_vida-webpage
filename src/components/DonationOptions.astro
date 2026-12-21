@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -19,9 +20,6 @@ const paypalFallbackId = import.meta.env.PUBLIC_PAYPAL_HOSTED_BUTTON_ID ?? '';
 const paypalLocale: Record<Locale, string> = {
   es: 'es_XC',
   en: 'en_US',
-  pt: 'pt_BR',
-  fr: 'fr_FR',
-  de: 'de_DE',
 };
 
 const paypalButtons = [
@@ -44,7 +42,7 @@ const paypalButtons = [
         {content.donationForm.otherWaysTitle}
       </h2>
       <p class="mt-3 text-sm leading-relaxed text-ink/60">
-        {content.donationForm.otherWaysDescription}
+        <Fragment set:html={renderInline(content.donationForm.otherWaysDescription)} />
       </p>
     </div>
 
@@ -58,7 +56,7 @@ const paypalButtons = [
           {copy.onlineTitle}
         </h2>
         <p class="mt-4 max-w-lg text-sm leading-relaxed text-cream/70">
-          {copy.onlineDescription}
+          <Fragment set:html={renderInline(copy.onlineDescription)} />
         </p>
 
         <a
@@ -86,7 +84,7 @@ const paypalButtons = [
           {copy.zelleTitle}
         </h2>
         <p class="mt-4 text-sm leading-relaxed text-ink/60">
-          {copy.zelleDescription}
+          <Fragment set:html={renderInline(copy.zelleDescription)} />
         </p>
 
         <div class="mt-6 rounded-2xl border border-forest/10 bg-cream p-5 text-sm">
@@ -107,7 +105,7 @@ const paypalButtons = [
         </a>
 
         <p class="mt-4 text-xs leading-relaxed text-ink/45">
-          {copy.zelleNote}
+          <Fragment set:html={renderInline(copy.zelleNote)} />
         </p>
       </article>
     </div>
@@ -120,9 +118,7 @@ const paypalButtons = [
             <h2 class="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] font-semibold leading-[1.03] tracking-tight text-forest">
               {copy.paypalTitle}
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-ink/60">
-              {copy.paypalDescription}
-            </p>
+            <p class="mt-3 text-sm leading-relaxed text-ink/60"><Fragment set:html={renderInline(copy.paypalDescription)} /></p>
           </div>
 
           <div class="shrink-0">
@@ -140,9 +136,7 @@ const paypalButtons = [
                 </a>
               ))}
             </div>
-            <p class="mt-3 max-w-xs text-xs leading-relaxed text-ink/45">
-              {copy.paypalNote}
-            </p>
+            <p class="mt-3 max-w-xs text-xs leading-relaxed text-ink/45"><Fragment set:html={renderInline(copy.paypalNote)} /></p>
           </div>
         </div>
       </article>

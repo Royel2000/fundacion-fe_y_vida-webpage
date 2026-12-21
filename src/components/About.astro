@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import aboutImage from '../assets/images/history/history-hero.jpg';
+import { renderInline } from '../lib/richText';
 import SectionHeading from './SectionHeading.astro';
 import type { SiteContent } from '../data/content/types';
 
@@ -26,7 +27,7 @@ const copy = content.home.about;
           />
         )}
         <p class:list={['max-w-2xl text-sm leading-relaxed text-ink/60', showHeading && 'mt-6']}>
-          {copy.paragraph}
+          <Fragment set:html={renderInline(copy.paragraph)} />
         </p>
       </div>
 
@@ -34,13 +35,13 @@ const copy = content.home.about;
         <article>
           <h3 class="eyebrow text-olive">{copy.missionTitle}</h3>
           <p class="mt-4 text-sm leading-relaxed text-ink/65">
-            {copy.mission}
+            <Fragment set:html={renderInline(copy.mission)} />
           </p>
         </article>
         <article>
           <h3 class="eyebrow text-olive">{copy.visionTitle}</h3>
           <p class="mt-4 text-sm leading-relaxed text-ink/65">
-            {copy.vision}
+            <Fragment set:html={renderInline(copy.vision)} />
           </p>
         </article>
       </div>
@@ -65,7 +66,7 @@ const copy = content.home.about;
 
       <div class="flex flex-col justify-between rounded-3xl bg-sand p-8 sm:p-10">
         <p class="font-display text-2xl font-medium leading-snug tracking-tight text-forest">
-          {copy.paragraph}
+          <Fragment set:html={renderInline(copy.paragraph)} />
         </p>
         <ul class="mt-10 flex flex-wrap gap-2">
           {copy.focus.map((item) => (
@@ -81,7 +82,7 @@ const copy = content.home.about;
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <h3 class="font-display text-2xl font-medium tracking-tight text-forest">{copy.processTitle}</h3>
         <p class="max-w-md text-sm text-ink/55">
-          {copy.processDescription}
+          <Fragment set:html={renderInline(copy.processDescription)} />
         </p>
       </div>
 
@@ -92,7 +93,7 @@ const copy = content.home.about;
               {String(i + 1).padStart(2, '0')}
             </span>
             <h4 class="mt-4 font-display text-xl font-medium tracking-tight text-forest">{step.title}</h4>
-            <p class="mt-2 text-sm leading-relaxed text-ink/60">{step.description}</p>
+            <p class="mt-2 text-sm leading-relaxed text-ink/60"><Fragment set:html={renderInline(step.description)} /></p>
           </article>
         ))}
       </div>

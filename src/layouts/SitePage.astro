@@ -15,8 +15,11 @@ import DonationForm from '../components/DonationForm.astro';
 import DonationOptions from '../components/DonationOptions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PageCTA from '../components/PageCTA.astro';
+import NotesList from '../components/NotesList.astro';
 import Footer from '../components/Footer.astro';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
+import { fetchNotes } from '../lib/posts';
+import { fetchProjects } from '../lib/projects';
 
 interface Props {
   locale: Locale;
@@ -25,6 +28,9 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const content = await getContent(locale);
+const notes = page === 'notes' ? await fetchNotes(locale) : [];
+const projects =
+  page === 'home' || page === 'projects' ? await fetchProjects(locale) : null;
 const meta = content.meta[page];
 
 type SubPage = Exclude<PageKey, 'home'>;
@@ -53,7 +59,9 @@ function ctaDescription(key: SubPage): string {
         <Hero content={content} locale={locale} />
         <About content={content} />
         <Programs content={content} locale={locale} />
-        <Project content={content} locale={locale} />
+        {(projects === null || projects.length > 0) && (
+          <Project content={content} locale={locale} project={projects?.[0] ?? null} />
+        )}
         <Team content={content} />
         <FAQ content={content} />
         <Donate content={content} locale={locale} />
@@ -110,7 +118,7 @@ function ctaDescription(key: SubPage): string {
           title={content.pages.projects.headerTitle}
           description={content.pages.projects.headerDescription}
         />
-        <UpcomingProjects content={content} locale={locale} showHeading={false} />
+        <UpcomingProjects content={content} locale={locale} projects={projects} showHeading={false} />
         <PageCTA
           content={content}
           locale={locale}
@@ -136,6 +144,26 @@ function ctaDescription(key: SubPage): string {
           locale={locale}
           title={ctaTitle('team')}
           description={ctaDescription('team')}
+        />
+      </>
+    )}
+
+    {page === 'notes' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={content.pages.notes.eyebrow}
+          index={content.pages.notes.index}
+          title={content.pages.notes.headerTitle}
+          description={content.pages.notes.headerDescription}
+        />
+        <NotesList locale={locale} posts={notes} />
+        <PageCTA
+          content={content}
+          locale={locale}
+          title={ctaTitle('notes')}
+          description={ctaDescription('notes')}
         />
       </>
     )}

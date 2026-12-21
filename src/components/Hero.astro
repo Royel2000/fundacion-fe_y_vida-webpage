@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import heroImage from '../assets/images/Hero.jpg';
 import { localizePath, type Locale } from '../lib/i18n';
+import { renderInline } from '../lib/richText';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -12,20 +13,76 @@ interface Props {
 const { content, locale } = Astro.props;
 const projectsHref = localizePath(locale, 'projects');
 const donateHref = localizePath(locale, 'donate');
+
+const background = content.home.hero.backgroundVideo;
+const source = background?.source ?? 'image';
+const localVideo = background?.localUrl?.trim() ?? '';
+const youtubeUrl = background?.youtubeUrl?.trim() ?? '';
+
+function getYoutubeId(url: string): string | null {
+  if (!url) return null;
+
+  const patterns = [
+    /youtu\.be\/([\w-]{11})/,
+    /[?&]v=([\w-]{11})/,
+    /youtube(?:-nocookie)?\.com\/(?:embed|shorts|live)\/([\w-]{11})/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+
+  return /^[\w-]{11}$/.test(url) ? url : null;
+}
+
+const localSrc = source === 'local' ? localVideo : '';
+const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
+const youtubeEmbed = youtubeId
+  ? `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0`
+  : null;
 ---
 
 <section id="inicio" class="relative isolate overflow-hidden bg-forest text-cream">
-  <Image
-    src={heroImage}
-    alt=""
-    aria-hidden="true"
-    class="absolute inset-0 -z-20 h-full w-full object-cover"
-    widths={[480, 768, 1069]}
-    sizes="100vw"
-    layout="none"
-    quality={82}
-    priority
-  />
+  {localSrc ? (
+    <video
+      class="absolute inset-0 -z-20 h-full w-full object-cover"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={heroImage.src}
+      aria-hidden="true"
+      tabindex="-1"
+      disablepictureinpicture
+    >
+      <source src={localSrc} />
+    </video>
+  ) : youtubeEmbed ? (
+    <div class="absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
+      <iframe
+        src={youtubeEmbed}
+        title=""
+        tabindex="-1"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        class="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+      ></iframe>
+    </div>
+  ) : (
+    <Image
+      src={heroImage}
+      alt=""
+      aria-hidden="true"
+      class="absolute inset-0 -z-20 h-full w-full object-cover"
+      widths={[480, 768, 1069]}
+      sizes="100vw"
+      layout="none"
+      quality={82}
+      priority
+    />
+  )}
   <div class="absolute inset-0 -z-10 bg-linear-to-b from-forest/30 via-forest/65 to-forest" aria-hidden="true"></div>
 
   <div class="container-page flex min-h-[86svh] flex-col justify-end pb-14 pt-28 sm:pt-32">
@@ -39,7 +96,7 @@ const donateHref = localizePath(locale, 'donate');
     </h1>
 
     <p class="mt-7 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
-      {content.home.hero.description}
+      <Fragment set:html={renderInline(content.home.hero.description)} />
     </p>
 
     <div class="mt-9 flex flex-wrap items-center gap-4">

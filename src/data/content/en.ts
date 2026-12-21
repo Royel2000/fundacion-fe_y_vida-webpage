@@ -27,6 +27,7 @@ export const en = {
       { label: 'Programs', page: 'programs' },
       { label: 'Projects', page: 'projects' },
       { label: 'Team', page: 'team' },
+      { label: 'Notes', page: 'notes' },
     ],
   },
   meta: {
@@ -65,6 +66,11 @@ export const en = {
       description:
         'Donate online by card (Stripe), PayPal, WhyDonate or Zelle from the United States. Your generosity brings faith, love and hope.',
     },
+    notes: {
+      title: 'Notes | Fe y Vida Foundation',
+      description:
+        'Stories, news and updates from Fe y Vida Foundation in the communities we serve.',
+    },
   },
   common: {
     home: 'Home',
@@ -96,6 +102,11 @@ export const en = {
         'We bring hope, share the gospel and serve with love the families and communities that need it most.',
       primaryCta: 'I want to help',
       secondaryCta: 'See projects',
+      backgroundVideo: {
+        source: 'image',
+        localUrl: '/videos/hero.mp4',
+        youtubeUrl: '',
+      },
     },
     about: {
       eyebrow: 'About us',
@@ -274,6 +285,16 @@ export const en = {
       helpBefore:
         'Every contribution becomes food, health, education and hope. If you have questions about your donation, write to us at',
       helpAfter: '.',
+    },
+    notes: {
+      eyebrow: 'Notes',
+      index: '08',
+      headerTitle: 'Notes and publications',
+      headerDescription:
+        'Stories, updates and news about what God is doing through the foundation.',
+      ctaTitle: 'Join the mission',
+      ctaDescription:
+        'Your prayer, time and support make it possible to go further.',
     },
   },
   donationForm: {

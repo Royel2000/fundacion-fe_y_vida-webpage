@@ -19,9 +19,6 @@ export const donationLimits: Record<DonationCurrency, { min: number; max: number
 export const donationProductName: Record<Locale, string> = {
   es: 'Donativo a Fundación Fe y Vida',
   en: 'Donation to Fundación Fe y Vida',
-  pt: 'Doação para Fundação Fe y Vida',
-  fr: 'Don à Fundación Fe y Vida',
-  de: 'Spende an Fundación Fe y Vida',
 };
 
 export const donationProductDescription: Record<
@@ -35,18 +32,6 @@ export const donationProductDescription: Record<
   en: {
     once: 'One-time donation to support the foundation programs.',
     monthly: 'Monthly donation to support the foundation programs.',
-  },
-  pt: {
-    once: 'Doação única para apoiar os programas da fundação.',
-    monthly: 'Doação mensal para apoiar os programas da fundação.',
-  },
-  fr: {
-    once: 'Don unique pour soutenir les programmes de la fondation.',
-    monthly: 'Don mensuel pour soutenir les programmes de la fondation.',
-  },
-  de: {
-    once: 'Einmalige Spende zur Unterstützung der Programme der Stiftung.',
-    monthly: 'Monatliche Spende zur Unterstützung der Programme der Stiftung.',
   },
 };
 

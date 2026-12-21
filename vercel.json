@@ -2,5 +2,31 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "buildCommand": "npm run build",
-  "installCommand": "npm install"
+  "installCommand": "npm install",
+  "redirects": [
+    { "source": "/pt/sobre", "destination": "/nosotros", "statusCode": 301 },
+    { "source": "/pt/programas", "destination": "/programas", "statusCode": 301 },
+    { "source": "/pt/projetos", "destination": "/proyectos", "statusCode": 301 },
+    { "source": "/pt/equipe", "destination": "/equipo", "statusCode": 301 },
+    { "source": "/pt/contato", "destination": "/contacto", "statusCode": 301 },
+    { "source": "/pt/doar", "destination": "/donar", "statusCode": 301 },
+    { "source": "/fr/a-propos", "destination": "/nosotros", "statusCode": 301 },
+    { "source": "/fr/programmes", "destination": "/programas", "statusCode": 301 },
+    { "source": "/fr/projets", "destination": "/proyectos", "statusCode": 301 },
+    { "source": "/fr/equipe", "destination": "/equipo", "statusCode": 301 },
+    { "source": "/fr/contact", "destination": "/contacto", "statusCode": 301 },
+    { "source": "/fr/faire-un-don", "destination": "/donar", "statusCode": 301 },
+    { "source": "/de/ueber-uns", "destination": "/nosotros", "statusCode": 301 },
+    { "source": "/de/programme", "destination": "/programas", "statusCode": 301 },
+    { "source": "/de/projekte", "destination": "/proyectos", "statusCode": 301 },
+    { "source": "/de/team", "destination": "/equipo", "statusCode": 301 },
+    { "source": "/de/kontakt", "destination": "/contacto", "statusCode": 301 },
+    { "source": "/de/spenden", "destination": "/donar", "statusCode": 301 },
+    { "source": "/pt", "destination": "/", "statusCode": 301 },
+    { "source": "/fr", "destination": "/", "statusCode": 301 },
+    { "source": "/de", "destination": "/", "statusCode": 301 },
+    { "source": "/pt/:path*", "destination": "/", "statusCode": 301 },
+    { "source": "/fr/:path*", "destination": "/", "statusCode": 301 },
+    { "source": "/de/:path*", "destination": "/", "statusCode": 301 }
+  ]
 }

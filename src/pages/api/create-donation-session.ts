@@ -15,12 +15,9 @@ export const prerender = false;
 const secretKey = process.env.STRIPE_SECRET_KEY ?? import.meta.env.STRIPE_SECRET_KEY;
 const stripe = secretKey ? new Stripe(secretKey) : null;
 
-const stripeLocales: Record<Locale, 'es' | 'en' | 'pt' | 'fr' | 'de'> = {
+const stripeLocales: Record<Locale, 'es' | 'en'> = {
   es: 'es',
   en: 'en',
-  pt: 'pt',
-  fr: 'fr',
-  de: 'de',
 };
 
 function json(data: unknown, status = 200) {

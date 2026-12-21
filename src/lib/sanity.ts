@@ -7,6 +7,34 @@ const token = import.meta.env.SANITY_READ_TOKEN;
 
 export const sanityConfigured = Boolean(projectId && dataset);
 
+function fileAssetUrl(ref: string): string | null {
+  const match = ref.match(/^file-([a-z0-9]+)-([a-z0-9]+)$/i);
+  if (!match || !projectId || !dataset) return null;
+
+  return `https://cdn.sanity.io/files/${projectId}/${dataset}/${match[1]}.${match[2]}`;
+}
+
+function resolveHeroVideoFile(content: Partial<SiteContent>) {
+  const background = (
+    content as {
+      home?: {
+        hero?: {
+          backgroundVideo?: {
+            localUrl?: string;
+            localFile?: { asset?: { _ref?: string } };
+          };
+        };
+      };
+    }
+  ).home?.hero?.backgroundVideo;
+
+  const ref = background?.localFile?.asset?._ref;
+  if (!ref) return;
+
+  const url = fileAssetUrl(ref);
+  if (url) background.localUrl = url;
+}
+
 export async function fetchSanityContent(locale: Locale): Promise<Partial<SiteContent> | null> {
   if (!projectId || !dataset) return null;
 
@@ -27,7 +55,11 @@ export async function fetchSanityContent(locale: Locale): Promise<Partial<SiteCo
     }
 
     const payload = (await response.json()) as { result?: Partial<SiteContent> | null };
-    return payload.result ?? null;
+    const content = payload.result ?? null;
+
+    if (content) resolveHeroVideoFile(content);
+
+    return content;
   } catch (error) {
     console.warn(`[sanity] Error al cargar "${locale}". Se usará el contenido local.`, error);
     return null;
