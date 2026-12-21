@@ -16,7 +16,9 @@ import DonationOptions from '../components/DonationOptions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PageCTA from '../components/PageCTA.astro';
 import NotesList from '../components/NotesList.astro';
+import LegalText from '../components/LegalText.astro';
 import Footer from '../components/Footer.astro';
+import { legalContent, legalPageKeys, type LegalPageKey } from '../data/legal';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
 import { fetchNotes } from '../lib/posts';
 import { fetchProjects, partitionProjects } from '../lib/projects';
@@ -34,7 +36,11 @@ const projects =
 const projectGroups = projects ? partitionProjects(projects) : null;
 const meta = content.meta[page];
 
-type SubPage = Exclude<PageKey, 'home'>;
+type SubPage = Exclude<PageKey, 'home' | LegalPageKey>;
+
+function isLegalPage(key: PageKey): key is LegalPageKey {
+  return (legalPageKeys as readonly string[]).includes(key);
+}
 
 function ctaTitle(key: SubPage): string {
   const copy: SiteContent['pages'][SubPage] = content.pages[key];
@@ -174,6 +180,19 @@ function ctaDescription(key: SubPage): string {
           title={ctaTitle('notes')}
           description={ctaDescription('notes')}
         />
+      </>
+    )}
+
+    {isLegalPage(page) && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={legalContent[locale][page].eyebrow}
+          title={legalContent[locale][page].title}
+          description={legalContent[locale][page].updated}
+        />
+        <LegalText copy={legalContent[locale][page]} />
       </>
     )}
 

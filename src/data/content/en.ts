@@ -71,6 +71,21 @@ export const en = {
       description:
         'Stories, news and updates from Fe y Vida Foundation in the communities we serve.',
     },
+    privacy: {
+      title: 'Privacy notice | Fe y Vida Foundation',
+      description:
+        'How Fe y Vida Foundation collects, uses and protects your personal data, including online donations.',
+    },
+    terms: {
+      title: 'Terms of use | Fe y Vida Foundation',
+      description:
+        'Terms for using the Fe y Vida Foundation website and making online donations.',
+    },
+    refunds: {
+      title: 'Refund policy | Fe y Vida Foundation',
+      description:
+        'How to request a review or refund of a donation made to Fe y Vida Foundation.',
+    },
   },
   common: {
     home: 'Home',

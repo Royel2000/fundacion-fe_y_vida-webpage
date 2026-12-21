@@ -71,6 +71,21 @@ export const es = {
       description:
         'Historias, noticias y avances de Fundación Fe y Vida en las comunidades que servimos.',
     },
+    privacy: {
+      title: 'Aviso de privacidad | Fundación Fe y Vida',
+      description:
+        'Cómo Fundación Fe y Vida recopila, usa y protege tus datos personales, incluidos los donativos en línea.',
+    },
+    terms: {
+      title: 'Términos de uso | Fundación Fe y Vida',
+      description:
+        'Condiciones de uso del sitio y de los donativos en línea de Fundación Fe y Vida.',
+    },
+    refunds: {
+      title: 'Política de reembolsos | Fundación Fe y Vida',
+      description:
+        'Cómo solicitar la revisión o el reembolso de un donativo hecho a Fundación Fe y Vida.',
+    },
   },
   common: {
     home: 'Inicio',

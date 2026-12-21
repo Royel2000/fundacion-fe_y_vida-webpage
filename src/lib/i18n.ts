@@ -29,6 +29,9 @@ export const routes: Record<Locale, Record<PageKey, string>> = {
     contact: '/contacto',
     donate: '/donar',
     notes: '/notas',
+    privacy: '/privacidad',
+    terms: '/terminos',
+    refunds: '/reembolsos',
   },
   en: {
     home: '/en',
@@ -39,6 +42,9 @@ export const routes: Record<Locale, Record<PageKey, string>> = {
     contact: '/en/contact',
     donate: '/en/donate',
     notes: '/en/notes',
+    privacy: '/en/privacy',
+    terms: '/en/terms',
+    refunds: '/en/refunds',
   },
 };
 

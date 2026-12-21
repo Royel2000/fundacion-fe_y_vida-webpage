@@ -3,7 +3,19 @@ export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = 'es';
 
-export const pageKeys = ['home', 'about', 'programs', 'projects', 'team', 'contact', 'donate', 'notes'] as const;
+export const pageKeys = [
+  'home',
+  'about',
+  'programs',
+  'projects',
+  'team',
+  'contact',
+  'donate',
+  'notes',
+  'privacy',
+  'terms',
+  'refunds',
+] as const;
 export type PageKey = (typeof pageKeys)[number];
 
 export interface NavItem {
