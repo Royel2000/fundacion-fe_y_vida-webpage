@@ -1,0 +1,271 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const labels =
+  locale === 'es'
+    ? {
+        open: 'Ampliar imagen',
+        close: 'Cerrar',
+        prev: 'Imagen anterior',
+        next: 'Imagen siguiente',
+        dialog: 'Galería de imágenes',
+      }
+    : {
+        open: 'View image',
+        close: 'Close',
+        prev: 'Previous image',
+        next: 'Next image',
+        dialog: 'Image gallery',
+      };
+---
+
+<dialog id="fyv-lightbox" class="fyv-lightbox" aria-label={labels.dialog}>
+  <button
+    type="button"
+    class="fyv-lightbox__close"
+    data-lightbox-close
+    aria-label={labels.close}
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    class="fyv-lightbox__nav fyv-lightbox__nav--prev"
+    data-lightbox-prev
+    aria-label={labels.prev}
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </button>
+
+  <figure class="fyv-lightbox__figure">
+    <img class="fyv-lightbox__image" data-lightbox-image src="" alt="" />
+    <figcaption class="fyv-lightbox__caption" data-lightbox-caption></figcaption>
+  </figure>
+
+  <button
+    type="button"
+    class="fyv-lightbox__nav fyv-lightbox__nav--next"
+    data-lightbox-next
+    aria-label={labels.next}
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18l6-6-6-6" />
+    </svg>
+  </button>
+</dialog>
+
+<style>
+  .fyv-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(94vw, 1200px);
+    max-width: none;
+    max-height: 90vh;
+    border: 0;
+    border-radius: 1.5rem;
+    padding: 0;
+    overflow: hidden;
+    background: #f5f2ea;
+    color: #12304a;
+    box-shadow: 0 30px 90px rgb(10 24 36 / 0.45);
+  }
+
+  .fyv-lightbox::backdrop {
+    background: rgb(8 22 34 / 0.82);
+    backdrop-filter: blur(6px);
+  }
+
+  .fyv-lightbox__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fyv-lightbox__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 76vh;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .fyv-lightbox__caption {
+    padding: 0.75rem 1.25rem 1rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: rgb(18 48 74 / 0.6);
+  }
+
+  .fyv-lightbox__close,
+  .fyv-lightbox__nav {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(245 242 234 / 0.92);
+    color: #12304a;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+  }
+
+  .fyv-lightbox__close:hover,
+  .fyv-lightbox__nav:hover {
+    background: #fff;
+    transform: scale(1.06);
+  }
+
+  .fyv-lightbox__close {
+    top: 1rem;
+    right: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .fyv-lightbox__close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .fyv-lightbox__nav {
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+
+  .fyv-lightbox__nav:hover {
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .fyv-lightbox__nav--prev {
+    left: 1rem;
+  }
+
+  .fyv-lightbox__nav--next {
+    right: 1rem;
+  }
+
+  .fyv-lightbox__nav svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  @media (max-width: 640px) {
+    .fyv-lightbox__nav {
+      top: auto;
+      bottom: 1rem;
+      transform: none;
+    }
+
+    .fyv-lightbox__nav:hover {
+      transform: scale(1.06);
+    }
+
+    .fyv-lightbox__caption {
+      padding-bottom: 4.5rem;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('fyv-lightbox') as HTMLDialogElement | null;
+
+  if (dialog) {
+    const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]');
+    const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+    let group: HTMLElement[] = [];
+    let index = 0;
+
+    const render = () => {
+      const trigger = group[index];
+      if (!trigger || !image || !caption) return;
+
+      const full = trigger.dataset.full || trigger.dataset.thumb || '';
+      const thumbnail = trigger.querySelector('img');
+      const label = trigger.dataset.caption || thumbnail?.alt || '';
+
+      image.src = full;
+      image.alt = label;
+      caption.textContent = label;
+    };
+
+    const open = (name: string, position: number) => {
+      group = Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-trigger]')).filter(
+        (element) => element.dataset.lightboxGroup === name,
+      );
+      index = Math.min(Math.max(position, 0), Math.max(group.length - 1, 0));
+      render();
+
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    };
+
+    const move = (step: number) => {
+      if (group.length === 0) return;
+      index = (index + step + group.length) % group.length;
+      render();
+    };
+
+    const close = () => {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const trigger = target.closest<HTMLElement>('[data-lightbox-trigger]');
+
+      if (trigger) {
+        event.preventDefault();
+        open(
+          trigger.dataset.lightboxGroup || 'default',
+          Number(trigger.dataset.lightboxIndex ?? 0),
+        );
+        return;
+      }
+
+      if (target.closest('[data-lightbox-close]')) {
+        close();
+        return;
+      }
+
+      if (target.closest('[data-lightbox-prev]')) {
+        move(-1);
+        return;
+      }
+
+      if (target.closest('[data-lightbox-next]')) {
+        move(1);
+        return;
+      }
+
+      if (target === dialog) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!dialog.open) return;
+
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') move(-1);
+      if (event.key === 'ArrowRight') move(1);
+    });
+  }
+</script>

@@ -63,7 +63,9 @@ interface CardView {
   localLogo: ImageMetadata | null;
   logoAlt: string;
   galleryUrls: string[];
+  galleryFullUrls: string[];
   galleryLocal: ImageMetadata[];
+  lightboxGroup: string;
 }
 
 const cards: CardView[] = activeProjects
@@ -84,9 +86,13 @@ const cards: CardView[] = activeProjects
       galleryUrls: (project.gallery ?? [])
         .map((image) => projectImageUrl(image, 400))
         .filter((url): url is string => Boolean(url)),
+      galleryFullUrls: (project.gallery ?? [])
+        .map((image) => projectImageUrl(image, 1600))
+        .filter((url): url is string => Boolean(url)),
       galleryLocal: [],
+      lightboxGroup: `project-${project._id}`,
     }))
-  : content.upcomingProjects.map((project) => ({
+  : content.upcomingProjects.map((project, index) => ({
       title: project.title,
       location: project.location,
       status: project.status,
@@ -101,9 +107,14 @@ const cards: CardView[] = activeProjects
       localLogo: project.logo ? (images[project.logo] ?? null) : null,
       logoAlt: `${project.title} — logo`,
       galleryUrls: [],
+      galleryFullUrls: project.gallery
+        .map((galleryImage) => images[galleryImage])
+        .filter((image): image is ImageMetadata => Boolean(image))
+        .map((image) => image.src),
       galleryLocal: project.gallery
         .map((galleryImage) => images[galleryImage])
         .filter((image): image is ImageMetadata => Boolean(image)),
+      lightboxGroup: `local-${index}`,
     }));
 
 interface ResultCardView {
@@ -115,6 +126,8 @@ interface ResultCardView {
   imageAlt: string;
   imageFit: 'cover' | 'contain';
   galleryUrls: string[];
+  galleryFullUrls: string[];
+  lightboxGroup: string;
 }
 
 const resultCards: ResultCardView[] = resultProjects.map((project) => {
@@ -135,6 +148,10 @@ const resultCards: ResultCardView[] = resultProjects.map((project) => {
     galleryUrls: gallery
       .map((image) => projectImageUrl(image, 400))
       .filter((url): url is string => Boolean(url)),
+    galleryFullUrls: gallery
+      .map((image) => projectImageUrl(image, 1600))
+      .filter((url): url is string => Boolean(url)),
+    lightboxGroup: `results-${project._id}`,
   };
 });
 
@@ -256,26 +273,48 @@ const isEmpty = projects !== null && cards.length === 0 && resultCards.length ==
                 {(card.galleryUrls.length > 0 || card.galleryLocal.length > 0) && (
                   <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {card.galleryUrls.length > 0
-                      ? card.galleryUrls.slice(0, 4).map((galleryImage) => (
-                          <img
-                            src={galleryImage}
-                            alt={card.title}
-                            class="aspect-square w-full rounded-xl object-cover"
-                            loading="lazy"
-                            decoding="async"
-                          />
+                      ? card.galleryUrls.slice(0, 4).map((galleryImage, index) => (
+                          <button
+                            type="button"
+                            class="group/thumb relative aspect-square w-full overflow-hidden rounded-xl bg-sand"
+                            data-lightbox-trigger
+                            data-lightbox-group={card.lightboxGroup}
+                            data-lightbox-index={index}
+                            data-full={card.galleryFullUrls[index]}
+                            data-caption={`${card.title} — ${index + 1}`}
+                            aria-label={`${card.title} — ${index + 1}`}
+                          >
+                            <img
+                              src={galleryImage}
+                              alt={`${card.title} — ${index + 1}`}
+                              class="h-full w-full object-cover transition duration-500 group-hover/thumb:scale-110"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
                         ))
-                      : card.galleryLocal.slice(0, 4).map((galleryImage) => (
-                          <Image
-                            src={galleryImage}
-                            alt={card.title}
-                            class="aspect-square w-full rounded-xl object-cover"
-                            widths={[160, 240, 320]}
-                            sizes="(min-width: 1024px) 15vw, 30vw"
-                            layout="none"
-                            quality={78}
-                            loading="lazy"
-                          />
+                      : card.galleryLocal.slice(0, 4).map((galleryImage, index) => (
+                          <button
+                            type="button"
+                            class="group/thumb relative aspect-square w-full overflow-hidden rounded-xl bg-sand"
+                            data-lightbox-trigger
+                            data-lightbox-group={card.lightboxGroup}
+                            data-lightbox-index={index}
+                            data-full={card.galleryFullUrls[index]}
+                            data-caption={`${card.title} — ${index + 1}`}
+                            aria-label={`${card.title} — ${index + 1}`}
+                          >
+                            <Image
+                              src={galleryImage}
+                              alt={`${card.title} — ${index + 1}`}
+                              class="h-full w-full object-cover transition duration-500 group-hover/thumb:scale-110"
+                              widths={[160, 240, 320]}
+                              sizes="(min-width: 1024px) 15vw, 30vw"
+                              layout="none"
+                              quality={78}
+                              loading="lazy"
+                            />
+                          </button>
                         ))}
                   </div>
                 )}
@@ -363,14 +402,25 @@ const isEmpty = projects !== null && cards.length === 0 && resultCards.length ==
 
                 {card.galleryUrls.length > 0 && (
                   <div class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {card.galleryUrls.slice(0, 4).map((galleryImage) => (
-                      <img
-                        src={galleryImage}
-                        alt={card.title}
-                        class="aspect-square w-full rounded-xl object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
+                    {card.galleryUrls.slice(0, 4).map((galleryImage, index) => (
+                      <button
+                        type="button"
+                        class="group/thumb relative aspect-square w-full overflow-hidden rounded-xl bg-sand"
+                        data-lightbox-trigger
+                        data-lightbox-group={card.lightboxGroup}
+                        data-lightbox-index={index}
+                        data-full={card.galleryFullUrls[index]}
+                        data-caption={`${card.title} — ${index + 1}`}
+                        aria-label={`${card.title} — ${index + 1}`}
+                      >
+                        <img
+                          src={galleryImage}
+                          alt={`${card.title} — ${index + 1}`}
+                          class="h-full w-full object-cover transition duration-500 group-hover/thumb:scale-110"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
                     ))}
                   </div>
                 )}

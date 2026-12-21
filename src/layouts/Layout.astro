@@ -4,6 +4,7 @@ import '@fontsource-variable/playfair-display';
 import '../assets/global.css';
 import Analytics from '@vercel/analytics/astro';
 import PageTransition from '../components/PageTransition.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { defaultLocale, getAlternateLinks, htmlLang, type Locale, type PageKey } from '../lib/i18n';
 
 interface Props {
@@ -64,6 +65,7 @@ const xDefault = alternates.find((alternate) => alternate.locale === defaultLoca
   <body>
     <PageTransition locale={locale} />
     <slot />
+    <Lightbox locale={locale} />
     <Analytics />
     <script>import '../scripts/page-transition';</script>
   </body>
