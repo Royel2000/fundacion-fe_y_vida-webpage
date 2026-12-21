@@ -61,8 +61,8 @@ npx sanity dataset import seed/siteContent.ndjson production --replace
 npm run studio:deploy
 ```
 
-Sanity te pedirá un nombre de host, por ejemplo `fe-y-vida`, y quedará en
-`https://fe-y-vida.sanity.studio`.
+El host está configurado en `sanity.cli.ts` (`studioHost: 'feyvida'`), así que
+el Studio queda en `https://feyvida.sanity.studio`.
 
 Después agrega ese dominio y `http://localhost:3333` en
 **Sanity → API → CORS origins**.
