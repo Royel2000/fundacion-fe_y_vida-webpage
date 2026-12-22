@@ -91,6 +91,9 @@ export interface HomeCopy {
     secondaryCta: string;
     backgroundVideo?: HeroBackground;
   };
+  video?: {
+    youtubeUrl: string;
+  };
   about: {
     eyebrow: string;
     index: string;

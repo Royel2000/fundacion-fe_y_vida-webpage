@@ -123,6 +123,9 @@ export const en = {
         youtubeUrl: '',
       },
     },
+    video: {
+      youtubeUrl: 'https://youtu.be/B0g00XDjXHc',
+    },
     about: {
       eyebrow: 'About us',
       index: '01',

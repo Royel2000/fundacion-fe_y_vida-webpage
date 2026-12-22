@@ -183,6 +183,9 @@ export const siteContent = defineType({
           }),
         ]),
       ]),
+      obj('video', 'Video destacado', [
+        str('youtubeUrl', 'Video de YouTube'),
+      ]),
       obj('about', 'Sobre nosotros', [
         str('eyebrow', 'Eyebrow'),
         str('index', 'Índice'),

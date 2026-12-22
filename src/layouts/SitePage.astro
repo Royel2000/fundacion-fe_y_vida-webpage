@@ -65,7 +65,7 @@ const bandImages = (projects ?? [])
   })
   .filter((image) => image.src);
 
-const youtubeId = getYoutubeId(content.home.hero.backgroundVideo?.youtubeUrl?.trim() ?? '');
+const featureVideoId = getYoutubeId(content.home.video?.youtubeUrl?.trim() ?? '');
 const nextProject = projectGroups?.upcoming[0] ?? null;
 
 const featuredForOg =
@@ -131,7 +131,7 @@ function ctaDescription(key: SubPage): string {
           />
         )}
         <PhotoBand images={bandImages} />
-        {youtubeId && <VideoFeature youtubeId={youtubeId} locale={locale} />}
+        {featureVideoId && <VideoFeature youtubeId={featureVideoId} locale={locale} />}
         <Stories posts={notes} locale={locale} />
         <Testimonials items={testimonials} locale={locale} />
         <Partners items={partners} locale={locale} />
