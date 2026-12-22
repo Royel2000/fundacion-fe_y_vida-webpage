@@ -45,9 +45,7 @@ const ui = projectsUi[locale];
 
 const groups = projects ? partitionProjects(projects) : null;
 const activeProjects = groups ? [...groups.upcoming, ...groups.active] : null;
-const resultProjects = groups
-  ? groups.completed.filter((project) => Boolean(project.results))
-  : [];
+const resultProjects = groups ? groups.completed : [];
 
 interface CardView {
   title: string;
@@ -131,6 +129,7 @@ interface ResultCardView {
   galleryUrls: string[];
   galleryFullUrls: string[];
   lightboxGroup: string;
+  hasResults: boolean;
   href?: string;
 }
 
@@ -156,6 +155,7 @@ const resultCards: ResultCardView[] = resultProjects.map((project) => {
       .map((image) => projectImageUrl(image, 1600))
       .filter((url): url is string => Boolean(url)),
     lightboxGroup: `results-${project._id}`,
+    hasResults: Boolean(project.results),
     href: projectHref(locale, project),
   };
 });
@@ -395,7 +395,7 @@ const detailLabel = locale === 'es' ? 'Ver proyecto completo' : 'View full proje
                   />
                 ) : null}
                 <span class="absolute left-4 top-4 rounded-full bg-cream/95 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-forest backdrop-blur">
-                  {ui.resultsBadge}
+                  {card.hasResults ? ui.resultsBadge : locale === 'es' ? 'Proyecto' : 'Project'}
                 </span>
               </div>
 
