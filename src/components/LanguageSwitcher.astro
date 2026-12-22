@@ -18,7 +18,7 @@ const { locale, page, content, mobile = false } = Astro.props;
       'flex cursor-pointer list-none items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] transition',
       mobile
         ? 'rounded-xl px-4 py-2.5 text-ink/70 hover:bg-sand'
-        : 'text-ink/60 hover:text-olive',
+        : 'text-ink/60 hover:text-leaf',
     ]}
     aria-label={content.common.language}
   >
@@ -48,7 +48,7 @@ const { locale, page, content, mobile = false } = Astro.props;
           aria-current={item === locale ? 'true' : undefined}
           class:list={[
             'block rounded-xl px-4 py-2 text-sm font-medium transition',
-            item === locale ? 'bg-sand text-olive' : 'text-ink/70 hover:bg-sand hover:text-olive',
+            item === locale ? 'bg-sand text-leaf' : 'text-ink/70 hover:bg-sand hover:text-leaf',
           ]}
         >
           {localeLabels[item]}

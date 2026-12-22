@@ -52,9 +52,21 @@ const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
     </video>
   ) : youtubeId ? (
     <div class="absolute inset-0 -z-20 overflow-hidden [container-type:size]" aria-hidden="true">
-      <div class="hero-youtube-cover pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-110">
-        <div data-hero-youtube data-youtube-id={youtubeId}></div>
+      <div class="hero-youtube-cover pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&controls=0&background=1&loop=1&playlist=${youtubeId}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0`}
+          title=""
+          tabindex="-1"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
       </div>
+      <img
+        src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
+        onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg'`}
+        alt=""
+        class="hero-youtube-poster absolute inset-0 h-full w-full object-cover"
+      />
     </div>
   ) : (
     <Image
@@ -88,7 +100,7 @@ const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
     <div class="mt-9 flex flex-wrap items-center gap-4">
       <a
         href={donateHref}
-        class="group inline-flex items-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+        class="group inline-flex items-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-leaf hover:text-white"
       >
         {content.home.hero.primaryCta}
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
@@ -139,75 +151,17 @@ const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
     height: 100%;
     border: 0;
   }
-</style>
 
-<script>
-  type YTPlayer = {
-    mute: () => void;
-    playVideo: () => void;
-  };
+  /* Oculta los controles iniciales de YouTube con la miniatura del video. */
+  .hero-youtube-poster {
+    animation: hero-poster-out 900ms ease 4.5s forwards;
+  }
 
-  type YTNamespace = {
-    Player: new (element: HTMLElement, options: Record<string, unknown>) => YTPlayer;
-  };
-
-  const mount = document.querySelector<HTMLElement>('[data-hero-youtube]');
-
-  if (mount) {
-    const videoId = mount.dataset.youtubeId ?? '';
-    const youtubeWindow = window as unknown as {
-      YT?: YTNamespace;
-      onYouTubeIframeAPIReady?: () => void;
-    };
-    let player: YTPlayer | null = null;
-
-    const boot = () => {
-      const YT = youtubeWindow.YT;
-      if (!YT || !videoId) return;
-
-      player = new YT.Player(mount, {
-        videoId,
-        host: 'https://www.youtube-nocookie.com',
-        width: '100%',
-        height: '100%',
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          loop: 1,
-          playlist: videoId,
-          playsinline: 1,
-          rel: 0,
-          iv_load_policy: 3,
-          disablekb: 1,
-          fs: 0,
-          modestbranding: 1,
-        },
-        events: {
-          onReady: (event: { target: YTPlayer }) => {
-            event.target.mute();
-            event.target.playVideo();
-          },
-          onStateChange: (event: { data: number; target: YTPlayer }) => {
-            // 0 = terminado, 2 = pausado, 5 = en cola: forzar reproducción y bucle.
-            if ([0, 2, 5].includes(event.data)) event.target.playVideo();
-          },
-        },
-      });
-    };
-
-    const resume = () => player?.playVideo();
-    window.addEventListener('pointerdown', resume, { once: true, passive: true });
-    window.addEventListener('touchstart', resume, { once: true, passive: true });
-    window.addEventListener('scroll', resume, { once: true, passive: true });
-
-    if (youtubeWindow.YT?.Player) {
-      boot();
-    } else {
-      youtubeWindow.onYouTubeIframeAPIReady = boot;
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(tag);
+  @keyframes hero-poster-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
     }
   }
-</script>
+</style>
+

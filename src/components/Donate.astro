@@ -18,7 +18,7 @@ const donateHref = localizePath(locale, 'donate');
 {compact ? (
   <section id="donar" class="relative isolate overflow-hidden bg-forest text-cream">
     <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true">
-      <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-olive blur-3xl"></div>
+      <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-leaf blur-3xl"></div>
       <div class="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-sand blur-3xl"></div>
     </div>
     <div class="container-page section-pad text-center">
@@ -32,7 +32,7 @@ const donateHref = localizePath(locale, 'donate');
       <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <a
           href={donateHref}
-          class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+          class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-leaf hover:text-white"
         >
           {copy.primaryCta}
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
@@ -58,7 +58,7 @@ const donateHref = localizePath(locale, 'donate');
 ) : (
 <section id="donar" class="relative isolate overflow-hidden bg-forest text-cream">
   <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true">
-    <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-olive blur-3xl"></div>
+    <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-leaf blur-3xl"></div>
     <div class="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-sand blur-3xl"></div>
   </div>
 
@@ -76,7 +76,7 @@ const donateHref = localizePath(locale, 'donate');
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <a
             href={donateHref}
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-leaf hover:text-white"
           >
             {copy.primaryCta}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">

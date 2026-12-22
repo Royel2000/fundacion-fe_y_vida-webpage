@@ -42,7 +42,7 @@ const ui = {
           </h2>
           <p class="mt-3 max-w-md text-sm leading-relaxed text-ink/60">{ui.description}</p>
         </div>
-        <a href={notesHref} class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+        <a href={notesHref} class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf">
           {ui.cta}
           <span aria-hidden="true">→</span>
         </a>
@@ -67,7 +67,7 @@ const ui = {
                   )}
                 </div>
                 <div class="p-6">
-                  <time datetime={post.publishedAt} class="text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+                  <time datetime={post.publishedAt} class="text-xs font-semibold uppercase tracking-[0.16em] text-leaf">
                     {formatNoteDate(post.publishedAt, locale)}
                   </time>
                   <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-forest">
@@ -76,7 +76,7 @@ const ui = {
                   {post.excerpt && (
                     <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{post.excerpt}</p>
                   )}
-                  <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+                  <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf">
                     {ui.read}
                     <span aria-hidden="true">→</span>
                   </span>
