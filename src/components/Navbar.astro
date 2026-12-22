@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import LogoImage from '../assets/images/logo.png';
-import LogoImageEn from '../assets/images/logo-lockup-en.png';
+import LogoImage from '../assets/images/logo.svg';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { localizePath, type Locale, type PageKey } from '../lib/i18n';
 import type { SiteContent } from '../data/content/types';
@@ -13,9 +12,6 @@ interface Props {
 }
 
 const { content, locale, page } = Astro.props;
-const logo = locale === 'es' ? LogoImage : LogoImageEn;
-const logoWidth = locale === 'es' ? 180 : 196;
-const logoHeight = locale === 'es' ? 60 : 56;
 const homeHref = localizePath(locale, 'home');
 const contactHref = localizePath(locale, 'contact');
 const donateHref = localizePath(locale, 'donate');
@@ -25,13 +21,12 @@ const donateHref = localizePath(locale, 'donate');
   <nav class="container-page flex h-20 items-center justify-between gap-6" aria-label={content.common.primaryNav}>
     <a href={homeHref} class="flex items-center gap-3">
       <Image
-        src={logo}
+        src={LogoImage}
         alt={content.site.legalName}
-        width={logoWidth}
-        height={logoHeight}
-        densities={[1, 2, 3]}
+        width={180}
+        height={60}
         loading="eager"
-        class="h-auto w-fit"
+        class="h-auto w-[180px]"
       />
     </a>
 
