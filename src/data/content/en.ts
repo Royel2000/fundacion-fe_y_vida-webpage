@@ -86,6 +86,10 @@ export const en = {
       description:
         'How to request a review or refund of a donation made to Fe y Vida Foundation.',
     },
+    gallery: {
+      title: 'Gallery | Fe y Vida Foundation',
+      description: 'Photos from Fe y Vida Foundation brigades and projects in the communities.',
+    },
   },
   common: {
     home: 'Home',

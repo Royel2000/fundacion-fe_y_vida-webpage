@@ -1,10 +1,15 @@
 ---
+import { localizePath, type Locale } from '../lib/i18n';
+
 interface Props {
   images: Array<{ src: string; alt: string }>;
+  locale: Locale;
 }
 
-const { images } = Astro.props;
+const { images, locale } = Astro.props;
 const band = images.filter((image) => image.src);
+const galleryHref = localizePath(locale, 'gallery');
+const galleryLabel = locale === 'es' ? 'Ver galería completa' : 'See full gallery';
 
 const rows = [band, band];
 ---
@@ -24,6 +29,15 @@ const rows = [band, band];
           ))}
         </div>
       ))}
+    </div>
+    <div class="container-page mt-6 flex justify-end">
+      <a
+        href={galleryHref}
+        class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf transition hover:text-forest"
+      >
+        {galleryLabel}
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 )}

@@ -86,6 +86,10 @@ export const es = {
       description:
         'Cómo solicitar la revisión o el reembolso de un donativo hecho a Fundación Fe y Vida.',
     },
+    gallery: {
+      title: 'Galería | Fundación Fe y Vida',
+      description: 'Fotos de las brigadas y proyectos de Fundación Fe y Vida en las comunidades.',
+    },
   },
   common: {
     home: 'Inicio',

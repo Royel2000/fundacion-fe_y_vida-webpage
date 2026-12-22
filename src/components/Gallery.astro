@@ -1,0 +1,160 @@
+---
+import { projectHref, projectImageUrl, projectImages, type Project } from '../lib/projects';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  projects: Project[];
+  locale: Locale;
+}
+
+const { projects, locale } = Astro.props;
+
+const ui = {
+  es: {
+    all: 'Todos',
+    empty: 'Todavía no hay fotos publicadas.',
+    project: 'Ver proyecto',
+    open: 'Ampliar imagen',
+  },
+  en: {
+    all: 'All',
+    empty: 'No photos have been published yet.',
+    project: 'View project',
+    open: 'View image',
+  },
+}[locale];
+
+const groups = projects
+  .map((project) => ({
+    id: project._id,
+    title: project.title,
+    href: projectHref(locale, project),
+    images: projectImages(project)
+      .map((image, index) => ({
+        thumb: projectImageUrl(image, 600),
+        full: projectImageUrl(image, 1800),
+        alt: image.alt || `${project.title} ${index + 1}`,
+      }))
+      .filter((image): image is { thumb: string; full: string; alt: string } =>
+        Boolean(image.thumb && image.full),
+      ),
+  }))
+  .filter((group) => group.images.length > 0);
+---
+
+<section class="section-pad bg-cream">
+  <div class="container-page">
+    {groups.length === 0 ? (
+      <p class="max-w-xl text-sm leading-relaxed text-ink/60">{ui.empty}</p>
+    ) : (
+      <>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="gallery-chip" data-gallery-filter="all" data-active="true" aria-pressed="true">
+            {ui.all}
+          </button>
+          {groups.map((group) => (
+            <button
+              type="button"
+              class="gallery-chip"
+              data-gallery-filter={group.id}
+              data-active="false"
+              aria-pressed="false"
+            >
+              {group.title}
+            </button>
+          ))}
+        </div>
+
+        <div class="mt-12 space-y-16">
+          {groups.map((group) => (
+            <div data-gallery-group={group.id}>
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <h2 class="font-display text-2xl font-semibold tracking-tight text-forest sm:text-3xl">
+                  {group.title}
+                </h2>
+                <a
+                  href={group.href}
+                  class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf transition hover:text-forest"
+                >
+                  {ui.project}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+
+              <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {group.images.map((image, index) => (
+                  <button
+                    type="button"
+                    class="group relative aspect-square overflow-hidden rounded-2xl bg-sand"
+                    data-lightbox-trigger
+                    data-lightbox-group={`gallery-${group.id}`}
+                    data-lightbox-index={index}
+                    data-full={image.full}
+                    data-thumb={image.thumb}
+                    data-caption={image.alt}
+                    aria-label={`${ui.open}: ${image.alt}`}
+                  >
+                    <img
+                      src={image.thumb}
+                      alt={image.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+</section>
+
+<style>
+  .gallery-chip {
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-cream);
+    padding: 0.55rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+
+  .gallery-chip:hover {
+    border-color: color-mix(in srgb, var(--color-leaf) 60%, transparent);
+    background: color-mix(in srgb, var(--color-leaf) 10%, transparent);
+  }
+
+  .gallery-chip[data-active='true'] {
+    border-color: var(--color-forest);
+    background: var(--color-forest);
+    color: var(--color-cream);
+  }
+</style>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-gallery-group]'));
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const filter = chip.dataset.galleryFilter ?? 'all';
+
+      for (const other of chips) {
+        const active = other === chip;
+        other.dataset.active = String(active);
+        other.setAttribute('aria-pressed', String(active));
+      }
+
+      for (const group of groups) {
+        group.hidden = filter !== 'all' && group.dataset.galleryGroup !== filter;
+      }
+    });
+  }
+</script>

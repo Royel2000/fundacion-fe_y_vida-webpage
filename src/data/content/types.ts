@@ -15,6 +15,7 @@ export const pageKeys = [
   'privacy',
   'terms',
   'refunds',
+  'gallery',
 ] as const;
 export type PageKey = (typeof pageKeys)[number];
 

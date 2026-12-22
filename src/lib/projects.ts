@@ -25,6 +25,9 @@ export interface Project {
   gallery?: ProjectImage[];
   resultsImages?: ProjectImage[];
   needs?: string[];
+  goalAmount?: number;
+  goalCurrency?: 'usd' | 'mxn';
+  raisedAmount?: number;
   phase: ProjectPhase;
 }
 
@@ -78,7 +81,10 @@ const projection = `{
   logo,
   gallery,
   resultsImages,
-  needs
+  needs,
+  goalAmount,
+  goalCurrency,
+  raisedAmount
 }`;
 
 export function todayISO(): string {

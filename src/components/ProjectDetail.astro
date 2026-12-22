@@ -4,6 +4,7 @@ import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
 import PageHeader from './PageHeader.astro';
 import ShareButtons from './ShareButtons.astro';
+import FundraisingProgress from './FundraisingProgress.astro';
 import { getContent, type Locale } from '../data/content';
 import { localizePath } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
@@ -161,6 +162,8 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafunda
                 </div>
               )}
             </dl>
+
+            <FundraisingProgress project={project} locale={locale} />
 
             <div class="mt-6 flex flex-col gap-3">
               <a

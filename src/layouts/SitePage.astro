@@ -17,6 +17,7 @@ import DonationOptions from '../components/DonationOptions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PageCTA from '../components/PageCTA.astro';
 import NotesList from '../components/NotesList.astro';
+import Gallery from '../components/Gallery.astro';
 import LegalText from '../components/LegalText.astro';
 import WaysToHelp from '../components/WaysToHelp.astro';
 import NextBrigade from '../components/NextBrigade.astro';
@@ -46,7 +47,9 @@ const { locale, page } = Astro.props;
 const content = await getContent(locale);
 const notes = page === 'notes' || page === 'home' ? await fetchNotes(locale) : [];
 const projects =
-  page === 'home' || page === 'projects' ? await fetchProjects(locale) : null;
+  page === 'home' || page === 'projects' || page === 'gallery' || page === 'about'
+    ? await fetchProjects(locale)
+    : null;
 const projectGroups = projects ? partitionProjects(projects) : null;
 const testimonials = page === 'home' ? await fetchTestimonials(locale) : [];
 const partners = page === 'home' ? await fetchPartners() : [];
@@ -88,7 +91,7 @@ const featuredOgImage = featuredForOg
 const ogImage = featuredOgImage ?? undefined;
 const ogTitle = featuredForOg ? `${featuredForOg.title} | ${content.site.name}` : undefined;
 
-type SubPage = Exclude<PageKey, 'home' | LegalPageKey>;
+type SubPage = Exclude<PageKey, 'home' | LegalPageKey | 'gallery'>;
 
 function isLegalPage(key: PageKey): key is LegalPageKey {
   return (legalPageKeys as readonly string[]).includes(key);
@@ -132,8 +135,7 @@ function ctaDescription(key: SubPage): string {
             project={projectGroups?.featured ?? null}
           />
         )}
-        {projects && <MapSection projects={projects} locale={locale} />}
-        <PhotoBand images={bandImages} />
+        <PhotoBand images={bandImages} locale={locale} />
         {featureVideoId && <VideoFeature youtubeId={featureVideoId} locale={locale} />}
         <Stories posts={notes} locale={locale} />
         <Testimonials items={testimonials} locale={locale} />
@@ -154,6 +156,7 @@ function ctaDescription(key: SubPage): string {
           description={content.pages.about.headerDescription}
         />
         <History content={content} />
+        {projects && <MapSection projects={projects} locale={locale} />}
         <WaysToHelp content={content} />
         <PageCTA
           content={content}
@@ -254,6 +257,23 @@ function ctaDescription(key: SubPage): string {
           description={legalContent[locale][page].updated}
         />
         <LegalText copy={legalContent[locale][page]} />
+      </>
+    )}
+
+    {page === 'gallery' && (
+      <>
+        <PageHeader
+          content={content}
+          locale={locale}
+          eyebrow={locale === 'es' ? 'Galería' : 'Gallery'}
+          title={locale === 'es' ? 'Momentos de las brigadas' : 'Moments from our brigades'}
+          description={
+            locale === 'es'
+              ? 'Fotos de los proyectos publicados, agrupadas por comunidad.'
+              : 'Photos from our published projects, grouped by community.'
+          }
+        />
+        {projects && <Gallery projects={projects} locale={locale} />}
       </>
     )}
 

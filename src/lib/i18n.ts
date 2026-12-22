@@ -32,6 +32,7 @@ export const routes: Record<Locale, Record<PageKey, string>> = {
     privacy: '/privacidad',
     terms: '/terminos',
     refunds: '/reembolsos',
+    gallery: '/galeria',
   },
   en: {
     home: '/en',
@@ -45,6 +46,7 @@ export const routes: Record<Locale, Record<PageKey, string>> = {
     privacy: '/en/privacy',
     terms: '/en/terms',
     refunds: '/en/refunds',
+    gallery: '/en/gallery',
   },
 };
 

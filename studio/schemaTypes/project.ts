@@ -172,6 +172,34 @@ export const project = defineType({
       'Fotos de resultados',
       'Opcional. La primera se usa como imagen principal del resultado; el resto forma la galería.',
     ),
+    defineField({
+      name: 'goalAmount',
+      title: 'Meta de recaudación',
+      type: 'number',
+      description:
+        'Monto objetivo de la brigada. Si lo dejas vacío, no se muestra la barra de progreso.',
+      validation: (rule) => rule.min(0),
+    }),
+    defineField({
+      name: 'goalCurrency',
+      title: 'Moneda de la meta',
+      type: 'string',
+      initialValue: 'usd',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'USD', value: 'usd' },
+          { title: 'MXN', value: 'mxn' },
+        ],
+      },
+    }),
+    defineField({
+      name: 'raisedAmount',
+      title: 'Monto recaudado',
+      type: 'number',
+      description: 'Actualízalo manualmente o desde Stripe. Se muestra junto a la meta.',
+      validation: (rule) => rule.min(0),
+    }),
   ],
   orderings: [
     {
