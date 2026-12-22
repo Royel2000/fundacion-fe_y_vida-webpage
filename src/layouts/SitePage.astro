@@ -24,7 +24,6 @@ import VideoFeature from '../components/VideoFeature.astro';
 import Stories from '../components/Stories.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Partners from '../components/Partners.astro';
-import Transparency from '../components/Transparency.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Footer from '../components/Footer.astro';
 import { legalContent, legalPageKeys, type LegalPageKey } from '../data/legal';
@@ -135,7 +134,6 @@ function ctaDescription(key: SubPage): string {
         <Stories posts={notes} locale={locale} />
         <Testimonials items={testimonials} locale={locale} />
         <Partners items={partners} locale={locale} />
-        <Transparency content={content} locale={locale} />
         <Newsletter locale={locale} />
         <Donate content={content} locale={locale} compact />
       </>
