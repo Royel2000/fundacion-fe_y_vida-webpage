@@ -45,7 +45,8 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const content = await getContent(locale);
-const notes = page === 'notes' || page === 'home' ? await fetchNotes(locale) : [];
+const notes =
+  page === 'notes' || page === 'home' || page === 'about' ? await fetchNotes(locale) : [];
 const projects =
   page === 'home' || page === 'projects' || page === 'gallery' || page === 'about'
     ? await fetchProjects(locale)
@@ -156,7 +157,7 @@ function ctaDescription(key: SubPage): string {
           description={content.pages.about.headerDescription}
         />
         <History content={content} />
-        {projects && <MapSection projects={projects} locale={locale} />}
+        {projects && <MapSection projects={projects} notes={notes} locale={locale} />}
         <WaysToHelp content={content} />
         <PageCTA
           content={content}

@@ -14,6 +14,7 @@ export interface NoteListItem {
   slug: string;
   publishedAt: string;
   excerpt?: string;
+  location?: string;
   coverImage?: NoteImage | null;
 }
 
@@ -27,6 +28,7 @@ const listProjection = `{
   "slug": slug.current,
   publishedAt,
   excerpt,
+  location,
   coverImage
 }`;
 
@@ -36,6 +38,7 @@ const detailProjection = `{
   "slug": slug.current,
   publishedAt,
   excerpt,
+  location,
   coverImage,
   body
 }`;

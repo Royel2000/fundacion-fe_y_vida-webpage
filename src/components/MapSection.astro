@@ -2,13 +2,15 @@
 import mexicoSvg from '../assets/map/mexico-states.svg?raw';
 import { localizePath, type Locale } from '../lib/i18n';
 import type { Project } from '../lib/projects';
+import type { NoteListItem } from '../lib/posts';
 
 interface Props {
   projects: Project[];
+  notes: NoteListItem[];
   locale: Locale;
 }
 
-const { projects, locale } = Astro.props;
+const { projects, notes, locale } = Astro.props;
 const projectsHref = localizePath(locale, 'projects');
 const notesHref = localizePath(locale, 'notes');
 
@@ -17,22 +19,24 @@ const ui = {
     eyebrow: 'Dónde trabajamos',
     title: 'Cerca de las comunidades',
     description:
-      'Cada brigada nos lleva a un lugar distinto. Este mapa se actualiza con los proyectos publicados.',
+      'Cada brigada nos lleva a un lugar distinto. Este mapa se actualiza con los proyectos y notas publicados.',
     projects: 'proyectos',
     project: 'proyecto',
+    notes: 'notas',
+    note: 'nota',
     cta: 'Ver todos los proyectos',
-    mapLabel: 'Mapa de México con los estados donde la Fundación ha trabajado',
     mapHint: 'Toca el estado resaltado para ver notas del lugar.',
   },
   en: {
     eyebrow: 'Where we work',
     title: 'Close to communities',
     description:
-      'Every brigade takes us somewhere different. This map updates with published projects.',
+      'Every brigade takes us somewhere different. This map updates with published projects and notes.',
     projects: 'projects',
     project: 'project',
+    notes: 'notes',
+    note: 'note',
     cta: 'See all projects',
-    mapLabel: 'Map of Mexico highlighting the states where the Foundation has worked',
     mapHint: 'Tap the highlighted state to see notes from that place.',
   },
 }[locale];
@@ -80,39 +84,78 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-const matchedStates = new Set<string>();
-const stateTargets = new Map<string, { label: string; href: string }>();
-const locationGroups = new Map<string, number>();
+const titleCase = (value: string) =>
+  value.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
 
-for (const project of projects) {
-  const location = project.location?.trim();
-  if (!location) continue;
+interface LocationEntry {
+  label: string;
+  projects: number;
+  notes: number;
+}
 
-  locationGroups.set(location, (locationGroups.get(location) ?? 0) + 1);
+const locationGroups = new Map<string, LocationEntry>();
+const stateLabels = new Map<string, string>();
+const statesWithNotes = new Set<string>();
 
-  const normalized = normalize(location);
+function addLocation(location: string | undefined, kind: 'project' | 'note') {
+  const label = location?.trim();
+  if (!label) return;
+
+  const entry = locationGroups.get(label) ?? { label, projects: 0, notes: 0 };
+  entry[kind === 'project' ? 'projects' : 'notes'] += 1;
+  locationGroups.set(label, entry);
+
+  const normalized = normalize(label);
   for (const [name, id] of stateNames) {
     if (!normalized.includes(name)) continue;
-
-    matchedStates.add(id);
-    if (!stateTargets.has(id)) {
-      const stateQuery = name.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
-      stateTargets.set(id, {
-        label: location,
-        href: `${notesHref}?q=${encodeURIComponent(stateQuery)}`,
-      });
-    }
+    if (!stateLabels.has(id)) stateLabels.set(id, titleCase(name));
+    if (kind === 'note') statesWithNotes.add(id);
   }
 }
 
-const locations = [...locationGroups.entries()].sort((a, b) => b[1] - a[1]);
+function markNoteText(text: string) {
+  const normalized = normalize(text);
+  for (const [name, id] of stateNames) {
+    if (normalized.includes(name)) statesWithNotes.add(id);
+  }
+}
+
+for (const project of projects) addLocation(project.location, 'project');
+for (const note of notes) {
+  addLocation(note.location, 'note');
+  markNoteText(`${note.title} ${note.excerpt ?? ''}`);
+}
+
+const locations = [...locationGroups.values()].sort(
+  (a, b) => b.projects + b.notes - (a.projects + a.notes),
+);
+
+const stateTargets = new Map<string, { label: string; href: string }>();
+for (const [id, label] of stateLabels) {
+  stateTargets.set(id, {
+    label,
+    href: statesWithNotes.has(id)
+      ? `${notesHref}?q=${encodeURIComponent(label)}`
+      : projectsHref,
+  });
+}
+
 const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) => {
   const target = stateTargets.get(id);
   if (!target) return match;
 
-  const label = target.label.replace(/"/g, '&quot;');
-  return `id="${id}" class="state-on" data-href="${target.href}" role="link" tabindex="0" aria-label="${label}"`;
+  return `id="${id}" class="state-on" data-href="${target.href}" role="link" tabindex="0" aria-label="${target.label}"`;
 });
+
+const countLabel = (entry: LocationEntry) =>
+  [
+    entry.projects
+      ? `${entry.projects} ${entry.projects === 1 ? ui.project : ui.projects}`
+      : '',
+    entry.notes ? `${entry.notes} ${entry.notes === 1 ? ui.note : ui.notes}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 ---
 
 <section id="donde-trabajamos" class="section-pad bg-cream">
@@ -132,14 +175,14 @@ const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) => {
 
         {locations.length > 0 && (
           <ul class="mt-8 space-y-3">
-            {locations.map(([location, count]) => (
+            {locations.map((entry) => (
               <li class="flex items-center justify-between gap-4 rounded-2xl border border-line bg-sand/40 px-5 py-4">
                 <span class="flex items-center gap-3 text-sm font-semibold text-forest">
                   <span class="h-2.5 w-2.5 rounded-full bg-leaf" aria-hidden="true"></span>
-                  {location}
+                  {entry.label}
                 </span>
-                <span class="text-xs uppercase tracking-[0.14em] text-ink/40">
-                  {count} {count === 1 ? ui.project : ui.projects}
+                <span class="text-right text-xs uppercase tracking-[0.14em] text-ink/40">
+                  {countLabel(entry)}
                 </span>
               </li>
             ))}

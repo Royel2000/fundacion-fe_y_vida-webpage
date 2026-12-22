@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { locationOptions } from './locations'
 
 export const post = defineType({
   name: 'post',
@@ -48,6 +49,13 @@ export const post = defineType({
       type: 'text',
       rows: 3,
       description: 'Se muestra en el listado y en los resultados de búsqueda.',
+    }),
+    defineField({
+      name: 'location',
+      title: 'Ubicación (opcional)',
+      type: 'string',
+      description: 'Estado o país de la nota. Se usa para ubicarla en el mapa.',
+      options: { list: locationOptions },
     }),
     defineField({
       name: 'coverImage',
