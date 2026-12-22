@@ -175,6 +175,44 @@ details > summary {
   list-style: none;
 }
 
+/* Texto largo justificado; los bloques centrados o de interfaz conservan su alineación. */
+main p:not(.eyebrow),
+main blockquote {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+main .text-center,
+main .text-center p,
+main .text-center h1,
+main .text-center h2,
+main .text-center h3 {
+  text-align: center;
+}
+
+main .text-right,
+main .text-right * {
+  text-align: right;
+}
+
+main h1,
+main h2,
+main h3,
+main h4,
+main button,
+main label,
+main input,
+main textarea,
+main select,
+main time,
+main dt,
+main .eyebrow {
+  text-align: left;
+  hyphens: none;
+}
+
 details > summary::-webkit-details-marker {
   display: none;
 }
