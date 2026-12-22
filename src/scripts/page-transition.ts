@@ -8,23 +8,28 @@ const clearTransition = () => root.classList.remove(...classes);
 
 if (overlay && !reducedMotion.matches) {
   let navigating = false;
+  let revealed = false;
 
   const reveal = () => {
+    if (revealed) return;
+    revealed = true;
     if (!root.classList.contains('page-transition-enter')) return;
 
     window.setTimeout(() => {
       root.classList.add('page-transition-reveal');
       root.classList.remove('page-transition-enter');
-      window.setTimeout(clearTransition, 800);
-    }, 120);
+      window.setTimeout(clearTransition, 650);
+    }, 80);
   };
 
   if (root.classList.contains('page-transition-enter')) {
-    if (document.readyState === 'complete') {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
       reveal();
     } else {
+      document.addEventListener('DOMContentLoaded', reveal, { once: true });
       window.addEventListener('load', reveal, { once: true });
-      window.setTimeout(reveal, 3500);
+      // No esperar al video de YouTube ni a imágenes lentas.
+      window.setTimeout(reveal, 1200);
     }
   }
 
@@ -66,7 +71,11 @@ if (overlay && !reducedMotion.matches) {
     };
 
     overlay.addEventListener('animationend', onAnimationEnd);
-    window.setTimeout(navigate, 800);
+    window.setTimeout(navigate, 700);
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) navigating = false;
   });
 }
 
