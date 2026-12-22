@@ -277,3 +277,30 @@ export function formatFeaturedStat(
 
   return { value, label };
 }
+
+export function projectSlug(project: Pick<Project, '_id'>): string {
+  return project._id.replace(/^project-/, '').replace(/-(es|en)$/, '');
+}
+
+export function projectHref(locale: Locale, project: Pick<Project, '_id'>): string {
+  const base = locale === 'es' ? '/proyectos' : '/en/projects';
+  return `${base}/${projectSlug(project)}`;
+}
+
+/** Todas las fotos del proyecto (portada, galería y resultados), sin duplicados. */
+export function projectImages(project: Project): ProjectImage[] {
+  const all = [
+    ...(project.image ? [project.image] : []),
+    ...(project.gallery ?? []),
+    ...(project.resultsImages ?? []),
+  ];
+
+  const seen = new Set<string>();
+
+  return all.filter((image) => {
+    const key = image?.asset?._ref ?? JSON.stringify(image);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

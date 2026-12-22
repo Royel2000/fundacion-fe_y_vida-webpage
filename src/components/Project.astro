@@ -7,6 +7,7 @@ import { localizePath, type Locale } from '../lib/i18n';
 import {
   formatProjectDates,
   formatSimpleDate,
+  projectHref,
   projectImageUrl,
   projectsUi,
   type Project,
@@ -124,6 +125,16 @@ const body = project
             {isResults ? ui.resultsCta : copy.donateCta}
             <span aria-hidden="true">↗</span>
           </a>
+
+          {project && (
+            <a
+              href={projectHref(locale, project)}
+              class="mt-4 inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-cream/70 transition hover:text-cream"
+            >
+              {locale === 'es' ? 'Ver proyecto completo' : 'View full project'}
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
       </div>
     </div>
