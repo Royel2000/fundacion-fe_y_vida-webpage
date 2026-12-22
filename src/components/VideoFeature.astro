@@ -27,7 +27,7 @@ const thumbnail = `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`;
 const thumbnailFallback = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
 ---
 
-<section class="section-pad bg-sand">
+<section id="video-largo" class="section-pad bg-sand">
   <div class="container-page grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-center lg:gap-14">
     <div>
       <p class="eyebrow text-leaf">{ui.eyebrow}</p>
@@ -62,6 +62,20 @@ const thumbnailFallback = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
 </section>
 
 <script>
+  // Si se entra con #video-largo, reposiciona el ancla al terminar de cargar:
+  // las imágenes y fuentes de arriba pueden mover el contenido.
+  if (window.location.hash === '#video-largo') {
+    const target = document.getElementById('video-largo');
+    if (target) {
+      const align = () => target.scrollIntoView({ block: 'start' });
+      if (document.readyState === 'complete') {
+        align();
+      } else {
+        window.addEventListener('load', align, { once: true });
+      }
+    }
+  }
+
   for (const wrapper of document.querySelectorAll<HTMLElement>('[data-video]')) {
     const button = wrapper.querySelector<HTMLButtonElement>('[data-video-play]');
 

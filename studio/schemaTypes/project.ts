@@ -1,5 +1,13 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
+const isFinished = (document: unknown): boolean => {
+  const doc = (document ?? {}) as { completed?: boolean; endDate?: string }
+  return Boolean(
+    doc.completed ||
+      (doc.endDate && doc.endDate < new Date().toISOString().slice(0, 10)),
+  )
+}
+
 const imageWithAlt = (
   name: string,
   title: string,
@@ -150,7 +158,8 @@ export const project = defineType({
       type: 'array',
       of: [{ type: 'string' }],
       description:
-        'Opcional. Lista de apoyos que se muestran en el proyecto destacado del inicio.',
+        'Opcional. Apoyos que se necesitan antes de la brigada. Se muestran mientras el proyecto no está finalizado.',
+      hidden: ({ document }) => isFinished(document),
     }),
     defineField({
       name: 'reportDate',
@@ -172,6 +181,15 @@ export const project = defineType({
       'Fotos de resultados',
       'Opcional. La primera se usa como imagen principal del resultado; el resto forma la galería.',
     ),
+    defineField({
+      name: 'resourcesUsed',
+      title: 'Lo que se usó o donó',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description:
+        'Opcional. Recursos usados o donados en la brigada: medicinas, insumos, material entregado. Se muestra en Resultados cuando el proyecto está finalizado. Si lo dejas vacío se muestran las necesidades.',
+      hidden: ({ document }) => !isFinished(document),
+    }),
     defineField({
       name: 'goalAmount',
       title: 'Meta de recaudación',

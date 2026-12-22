@@ -36,8 +36,11 @@ const dateLabel = project
     ? formatSimpleDate(project.reportDate ?? project.endDate ?? project.startDate, locale)
     : formatProjectDates(project.startDate, project.endDate, locale)
   : copy.date;
-const needs =
-  project && !isResults && project.needs?.length ? project.needs : copy.needs;
+const supplies = project
+  ? isResults
+    ? (project.resourcesUsed?.length ? project.resourcesUsed : project.needs ?? [])
+    : (project.needs?.length ? project.needs : copy.needs)
+  : copy.needs;
 const body = project
   ? isResults
     ? project.results ?? project.description
@@ -105,14 +108,14 @@ const body = project
             <Fragment set:html={renderInline(body)} />
           </p>
 
-          {needs.length > 0 && (
+          {supplies.length > 0 && (
             <ul class="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {needs.map((need) => (
+              {supplies.map((supply) => (
                 <li class="flex items-start gap-2.5 text-xs text-cream/75">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 shrink-0 text-sand" aria-hidden="true">
                     <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
                   </svg>
-                  {need}
+                  {supply}
                 </li>
               ))}
             </ul>

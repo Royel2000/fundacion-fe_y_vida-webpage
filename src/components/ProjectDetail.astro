@@ -37,6 +37,7 @@ const ui = {
     contact: 'Más información',
     results: 'Resultados',
     needs: 'Lo que se necesita',
+    used: 'Lo que se usó o donó',
     description: 'Sobre esta brigada',
     openImage: 'Ampliar imagen',
   },
@@ -52,6 +53,7 @@ const ui = {
     contact: 'More information',
     results: 'Results',
     needs: 'What is needed',
+    used: 'What was used or donated',
     description: 'About this brigade',
     openImage: 'View image',
   },
@@ -84,6 +86,14 @@ const descriptionText = project.description
 const resultParagraphs = project.results
   ? project.results.split(/\n{2,}/).map((paragraph) => paragraph.trim()).filter(Boolean)
   : [];
+
+const isResults = project.phase === 'completed';
+const supplies = isResults
+  ? project.resourcesUsed?.length
+    ? project.resourcesUsed
+    : project.needs ?? []
+  : project.needs ?? [];
+const suppliesTitle = isResults ? ui.used : ui.needs;
 
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafundacion.org').href;
 ---
@@ -209,18 +219,18 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafunda
           </div>
         )}
 
-        {project.needs?.length ? (
+        {supplies.length ? (
           <div class="mx-auto mt-14 max-w-3xl">
             <h2 class="font-display text-2xl font-semibold tracking-tight text-forest sm:text-3xl">
-              {ui.needs}
+              {suppliesTitle}
             </h2>
             <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-              {project.needs.map((need) => (
+              {supplies.map((supply) => (
                 <li class="flex items-start gap-2.5 rounded-2xl border border-line bg-cream px-5 py-4 text-sm text-forest/80">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true">
                     <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
                   </svg>
-                  {need}
+                  {supply}
                 </li>
               ))}
             </ul>

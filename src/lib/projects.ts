@@ -25,6 +25,7 @@ export interface Project {
   gallery?: ProjectImage[];
   resultsImages?: ProjectImage[];
   needs?: string[];
+  resourcesUsed?: string[];
   goalAmount?: number;
   goalCurrency?: 'usd' | 'mxn';
   raisedAmount?: number;
@@ -82,6 +83,7 @@ const projection = `{
   gallery,
   resultsImages,
   needs,
+  resourcesUsed,
   goalAmount,
   goalCurrency,
   raisedAmount
