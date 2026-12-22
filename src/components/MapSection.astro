@@ -96,9 +96,10 @@ for (const project of projects) {
 
     matchedStates.add(id);
     if (!stateTargets.has(id)) {
+      const stateQuery = name.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
       stateTargets.set(id, {
         label: location,
-        href: `${notesHref}?q=${encodeURIComponent(location)}`,
+        href: `${notesHref}?q=${encodeURIComponent(stateQuery)}`,
       });
     }
   }
