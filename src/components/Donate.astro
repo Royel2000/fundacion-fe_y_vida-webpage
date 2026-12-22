@@ -6,14 +6,56 @@ import type { SiteContent } from '../data/content/types';
 interface Props {
   content: SiteContent;
   locale: Locale;
+  compact?: boolean;
 }
 
-const { content, locale } = Astro.props;
+const { content, locale, compact = false } = Astro.props;
 const copy = content.home.donate;
 const projectsHref = localizePath(locale, 'projects');
 const donateHref = localizePath(locale, 'donate');
 ---
 
+{compact ? (
+  <section id="donar" class="relative isolate overflow-hidden bg-forest text-cream">
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true">
+      <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-olive blur-3xl"></div>
+      <div class="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-sand blur-3xl"></div>
+    </div>
+    <div class="container-page section-pad text-center">
+      <p class="eyebrow text-sand/70">{copy.eyebrow.replace(/\s*·\s*\d+\s*$/, '')}</p>
+      <h2 class="mx-auto mt-5 max-w-3xl font-display text-[clamp(2.2rem,5vw,4rem)] font-semibold leading-[1.02] tracking-tight">
+        {copy.title}
+      </h2>
+      <p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-cream/70">
+        <Fragment set:html={renderInline(copy.description)} />
+      </p>
+      <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href={donateHref}
+          class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-white"
+        >
+          {copy.primaryCta}
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+        <a
+          href={projectsHref}
+          class="inline-flex items-center justify-center rounded-full border border-cream/25 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:border-cream/60 hover:bg-cream/5"
+        >
+          {copy.secondaryCta}
+        </a>
+      </div>
+      <p class="mt-5 inline-flex items-start gap-2 text-xs leading-relaxed text-cream/45">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        {copy.secureBefore} {content.site.donationProvider}. {copy.secureAfter}
+      </p>
+    </div>
+  </section>
+) : (
 <section id="donar" class="relative isolate overflow-hidden bg-forest text-cream">
   <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true">
     <div class="absolute -left-20 top-0 h-80 w-80 rounded-full bg-olive blur-3xl"></div>
@@ -96,3 +138,4 @@ const donateHref = localizePath(locale, 'donate');
     </div>
   </div>
 </section>
+)}

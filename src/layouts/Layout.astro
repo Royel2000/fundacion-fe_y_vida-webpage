@@ -12,6 +12,9 @@ interface Props {
   description?: string;
   locale?: Locale;
   page?: PageKey;
+  ogImage?: string;
+  ogTitle?: string;
+  ogDescription?: string;
 }
 
 const {
@@ -19,9 +22,13 @@ const {
   description = 'Fundación Fe y Vida: compartimos el evangelio, brindamos ayuda humanitaria, educación y esperanza a comunidades vulnerables.',
   locale = defaultLocale,
   page = 'home',
+  ogImage,
+  ogTitle = title,
+  ogDescription = description,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://feyvidafundacion.org');
+const ogImageUrl = new URL(ogImage ?? '/images/og-image.jpg', siteUrl).href;
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const alternates = getAlternateLinks(page, siteUrl);
 const xDefault = alternates.find((alternate) => alternate.locale === defaultLocale);
@@ -41,10 +48,15 @@ const xDefault = alternates.find((alternate) => alternate.locale === defaultLoca
     ))}
     {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content="/images/og-image.jpg" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogTitle} />
     <meta property="og:locale" content={htmlLang[locale].replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <title>{title}</title>
     <script is:inline>
       (() => {

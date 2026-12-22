@@ -2,7 +2,7 @@
 import Layout from './Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
+import HomeIntro from '../components/HomeIntro.astro';
 import Programs from '../components/Programs.astro';
 import Project from '../components/Project.astro';
 import Team from '../components/Team.astro';
@@ -17,11 +17,12 @@ import PageHeader from '../components/PageHeader.astro';
 import PageCTA from '../components/PageCTA.astro';
 import NotesList from '../components/NotesList.astro';
 import LegalText from '../components/LegalText.astro';
+import WaysToHelp from '../components/WaysToHelp.astro';
 import Footer from '../components/Footer.astro';
 import { legalContent, legalPageKeys, type LegalPageKey } from '../data/legal';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
 import { fetchNotes } from '../lib/posts';
-import { fetchProjects, partitionProjects } from '../lib/projects';
+import { fetchProjects, partitionProjects, projectImageUrl } from '../lib/projects';
 
 interface Props {
   locale: Locale;
@@ -35,6 +36,24 @@ const projects =
   page === 'home' || page === 'projects' ? await fetchProjects(locale) : null;
 const projectGroups = projects ? partitionProjects(projects) : null;
 const meta = content.meta[page];
+
+const featuredForOg =
+  projectGroups?.upcoming[0] ??
+  projectGroups?.completed[0] ??
+  projectGroups?.active[projectGroups.active.length - 1] ??
+  projectGroups?.featured ??
+  null;
+const featuredOgImage = featuredForOg
+  ? projectImageUrl(
+      featuredForOg.image ??
+        featuredForOg.gallery?.[0] ??
+        featuredForOg.resultsImages?.[0] ??
+        featuredForOg.logo,
+      1200,
+    )
+  : null;
+const ogImage = featuredOgImage ?? undefined;
+const ogTitle = featuredForOg ? `${featuredForOg.title} | ${content.site.name}` : undefined;
 
 type SubPage = Exclude<PageKey, 'home' | LegalPageKey>;
 
@@ -58,6 +77,8 @@ function ctaDescription(key: SubPage): string {
   description={meta.description}
   locale={locale}
   page={page}
+  ogImage={ogImage}
+  ogTitle={ogTitle}
 >
   <Navbar content={content} locale={locale} page={page} />
   <main>
@@ -68,8 +89,8 @@ function ctaDescription(key: SubPage): string {
           locale={locale}
           featuredProject={projectGroups?.featured ?? null}
         />
-        <About content={content} />
-        <Programs content={content} locale={locale} />
+        <HomeIntro content={content} locale={locale} />
+        <Programs content={content} locale={locale} compact />
         {(projectGroups === null || projectGroups.featured !== null) && (
           <Project
             content={content}
@@ -77,9 +98,7 @@ function ctaDescription(key: SubPage): string {
             project={projectGroups?.featured ?? null}
           />
         )}
-        <Team content={content} />
-        <FAQ content={content} />
-        <Donate content={content} locale={locale} />
+        <Donate content={content} locale={locale} compact />
       </>
     )}
 
@@ -94,6 +113,7 @@ function ctaDescription(key: SubPage): string {
           description={content.pages.about.headerDescription}
         />
         <History content={content} />
+        <WaysToHelp content={content} />
         <PageCTA
           content={content}
           locale={locale}
@@ -207,6 +227,7 @@ function ctaDescription(key: SubPage): string {
           description={content.pages.contact.headerDescription}
         />
         <Contact content={content} locale={locale} />
+        <FAQ content={content} />
       </>
     )}
 

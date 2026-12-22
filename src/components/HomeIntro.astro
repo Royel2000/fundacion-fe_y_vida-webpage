@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import aboutImage from '../assets/images/history/history-hero.jpg';
+import historyImage from '../assets/images/history/history-2.jpg';
+import historyImage2 from '../assets/images/history/history-3.jpg';
+import SectionHeading from './SectionHeading.astro';
+import { renderInline } from '../lib/richText';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const copy = content.home.about;
+const aboutHref = localizePath(locale, 'about');
+const aboutLabel = locale === 'es' ? 'Conócenos' : 'About us';
+---
+
+<section id="nosotros" class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+      <div>
+        <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+
+        <p class="mt-6 max-w-xl text-sm leading-relaxed text-ink/60 sm:text-base">
+          <Fragment set:html={renderInline(copy.paragraph)} />
+        </p>
+
+        <a
+          href={aboutHref}
+          class="mt-8 inline-flex items-center gap-2 rounded-full border border-forest/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:border-olive/50 hover:bg-sand"
+        >
+          {aboutLabel}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2 overflow-hidden rounded-3xl bg-sand">
+          <Image
+            src={aboutImage}
+            alt={copy.imageAlt}
+            class="aspect-[16/9] w-full object-cover"
+            widths={[480, 768, 1100]}
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+        <div class="overflow-hidden rounded-2xl bg-sand">
+          <Image
+            src={historyImage}
+            alt=""
+            class="aspect-[4/3] w-full object-cover"
+            widths={[240, 420]}
+            sizes="(min-width: 1024px) 27vw, 50vw"
+            layout="none"
+            quality={80}
+            loading="lazy"
+          />
+        </div>
+        <div class="overflow-hidden rounded-2xl bg-sand">
+          <Image
+            src={historyImage2}
+            alt=""
+            class="aspect-[4/3] w-full object-cover"
+            widths={[240, 420]}
+            sizes="(min-width: 1024px) 27vw, 50vw"
+            layout="none"
+            quality={80}
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
