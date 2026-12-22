@@ -73,23 +73,21 @@ const legalLinks = [
       <div>
         <p class="eyebrow text-cream/40">{content.footer.programsTitle}</p>
         <ul class="mt-5 space-y-3 text-sm text-cream/70">
-          {content.footer.programLinks.map((link) => (
-            <li>
-              <a
-                href={link === content.footer.volunteer ? contactHref : programsHref}
-                class="transition hover:text-cream"
-              >
-                {link}
-              </a>
-            </li>
-          ))}
+          {content.footer.programLinks
+            .filter((link) => link !== content.footer.volunteer)
+            .map((link) => (
+              <li>
+                <a href={programsHref} class="transition hover:text-cream">
+                  {link}
+                </a>
+              </li>
+            ))}
         </ul>
       </div>
 
       <div>
         <p class="eyebrow text-cream/40">{content.footer.contactTitle}</p>
         <ul class="mt-5 space-y-3 text-sm text-cream/70">
-          <li>{content.site.location}</li>
           <li>
             <a
               href={`mailto:${content.site.email}`}
