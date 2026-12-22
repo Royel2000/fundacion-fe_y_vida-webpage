@@ -126,5 +126,11 @@ function imageSrcSet(image: NoteImage | null | undefined): string | undefined {
 
       if (empty) empty.hidden = visible > 0;
     });
+
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) {
+      search.value = initial;
+      search.dispatchEvent(new Event('input'));
+    }
   }
 </script>

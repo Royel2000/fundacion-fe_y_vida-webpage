@@ -10,6 +10,7 @@ interface Props {
 
 const { projects, locale } = Astro.props;
 const projectsHref = localizePath(locale, 'projects');
+const notesHref = localizePath(locale, 'notes');
 
 const ui = {
   es: {
@@ -21,6 +22,7 @@ const ui = {
     project: 'proyecto',
     cta: 'Ver todos los proyectos',
     mapLabel: 'Mapa de México con los estados donde la Fundación ha trabajado',
+    mapHint: 'Toca el estado resaltado para ver notas del lugar.',
   },
   en: {
     eyebrow: 'Where we work',
@@ -31,6 +33,7 @@ const ui = {
     project: 'project',
     cta: 'See all projects',
     mapLabel: 'Map of Mexico highlighting the states where the Foundation has worked',
+    mapHint: 'Tap the highlighted state to see notes from that place.',
   },
 }[locale];
 
@@ -78,6 +81,7 @@ const normalize = (value: string) =>
     .toLowerCase();
 
 const matchedStates = new Set<string>();
+const stateTargets = new Map<string, { label: string; href: string }>();
 const locationGroups = new Map<string, number>();
 
 for (const project of projects) {
@@ -88,14 +92,26 @@ for (const project of projects) {
 
   const normalized = normalize(location);
   for (const [name, id] of stateNames) {
-    if (normalized.includes(name)) matchedStates.add(id);
+    if (!normalized.includes(name)) continue;
+
+    matchedStates.add(id);
+    if (!stateTargets.has(id)) {
+      stateTargets.set(id, {
+        label: location,
+        href: `${notesHref}?q=${encodeURIComponent(location)}`,
+      });
+    }
   }
 }
 
 const locations = [...locationGroups.entries()].sort((a, b) => b[1] - a[1]);
-const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) =>
-  matchedStates.has(id) ? `id="${id}" class="state-on"` : match,
-);
+const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) => {
+  const target = stateTargets.get(id);
+  if (!target) return match;
+
+  const label = target.label.replace(/"/g, '&quot;');
+  return `id="${id}" class="state-on" data-href="${target.href}" role="link" tabindex="0" aria-label="${label}"`;
+});
 ---
 
 <section id="donde-trabajamos" class="section-pad bg-cream">
@@ -103,6 +119,7 @@ const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) =>
     <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
       <div class="fyv-map rounded-[2rem] border border-line bg-sand/30 p-6 sm:p-10">
         <Fragment set:html={map} />
+        <p class="mt-3 text-center text-xs text-ink/45">{ui.mapHint}</p>
       </div>
 
       <div>
@@ -140,6 +157,23 @@ const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) =>
   </div>
 </section>
 
+<script>
+  for (const element of document.querySelectorAll<SVGElement>('[data-href]')) {
+    const go = () => {
+      const href = element.getAttribute('data-href');
+      if (href) window.location.href = href;
+    };
+
+    element.addEventListener('click', go);
+    element.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        go();
+      }
+    });
+  }
+</script>
+
 <style is:global>
   .fyv-map svg {
     display: block;
@@ -156,5 +190,14 @@ const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) =>
 
   .fyv-map path.state-on {
     fill: var(--color-leaf);
+  }
+
+  .fyv-map path[data-href] {
+    cursor: pointer;
+  }
+
+  .fyv-map path[data-href]:focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 2px;
   }
 </style>

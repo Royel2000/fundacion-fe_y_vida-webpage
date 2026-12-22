@@ -128,7 +128,7 @@ export const es = {
       },
     },
     video: {
-      youtubeUrl: 'https://youtu.be/B0g00XDjXHc',
+      youtubeUrl: 'https://youtu.be/WwJCpyH2nCA',
     },
     about: {
       eyebrow: 'Nosotros',
