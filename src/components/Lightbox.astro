@@ -50,6 +50,9 @@ const labels =
 
   <figure class="fyv-lightbox__figure">
     <img class="fyv-lightbox__image" data-lightbox-image src="" alt="" />
+    <div class="fyv-lightbox__loader" data-lightbox-loader aria-hidden="true">
+      <span class="fyv-lightbox__spinner"></span>
+    </div>
     <figcaption class="fyv-lightbox__caption" data-lightbox-caption></figcaption>
   </figure>
 
@@ -89,6 +92,7 @@ const labels =
 
   .fyv-lightbox__figure {
     margin: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
   }
@@ -100,6 +104,41 @@ const labels =
     max-height: 76vh;
     object-fit: contain;
     background: #fff;
+    transition: opacity 140ms ease;
+  }
+
+  .fyv-lightbox__image[data-loading='true'] {
+    opacity: 0;
+  }
+
+  .fyv-lightbox__loader {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: 2.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+
+  .fyv-lightbox__loader[data-visible='true'] {
+    opacity: 1;
+  }
+
+  .fyv-lightbox__spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 3px solid rgb(18 48 74 / 0.15);
+    border-top-color: #12304a;
+    animation: fyv-lightbox-spin 0.7s linear infinite;
+  }
+
+  @keyframes fyv-lightbox-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .fyv-lightbox__caption {
@@ -191,20 +230,62 @@ const labels =
   if (dialog) {
     const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]');
     const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const loader = dialog.querySelector<HTMLElement>('[data-lightbox-loader]');
     let group: HTMLElement[] = [];
     let index = 0;
+    let requestId = 0;
+
+    const setLoading = (loading: boolean) => {
+      if (loader) loader.dataset.visible = loading ? 'true' : 'false';
+      if (image) image.dataset.loading = loading ? 'true' : 'false';
+    };
+
+    const showImage = (src: string, alt: string) => {
+      if (!image || !src) {
+        setLoading(false);
+        return;
+      }
+
+      const id = ++requestId;
+      setLoading(true);
+
+      const preload = new Image();
+      const show = () => {
+        if (id !== requestId || !image) return;
+        image.src = src;
+        image.alt = alt;
+        setLoading(false);
+      };
+
+      preload.onload = show;
+      preload.onerror = show;
+      preload.src = src;
+    };
+
+    const prefetchNeighbors = () => {
+      if (group.length < 2) return;
+
+      for (const offset of [-1, 1]) {
+        const trigger = group[(index + offset + group.length) % group.length];
+        const src = trigger?.dataset.full || trigger?.dataset.thumb;
+        if (src) {
+          const preload = new Image();
+          preload.src = src;
+        }
+      }
+    };
 
     const render = () => {
       const trigger = group[index];
-      if (!trigger || !image || !caption) return;
+      if (!trigger || !caption) return;
 
       const full = trigger.dataset.full || trigger.dataset.thumb || '';
       const thumbnail = trigger.querySelector('img');
       const label = trigger.dataset.caption || thumbnail?.alt || '';
 
-      image.src = full;
-      image.alt = label;
       caption.textContent = label;
+      showImage(full, label);
+      prefetchNeighbors();
     };
 
     const open = (name: string, position: number) => {
