@@ -1,0 +1,53 @@
+---
+interface Props {
+  images: Array<{ src: string; alt: string }>;
+}
+
+const { images } = Astro.props;
+const band = images.filter((image) => image.src);
+
+const rows = [band, band];
+---
+
+{band.length > 0 && (
+  <section class="overflow-hidden bg-cream py-10" aria-label="Galería de proyectos">
+    <div class="photo-band flex w-max">
+      {rows.map((row, rowIndex) => (
+        <div class="flex gap-3 pr-3" aria-hidden={rowIndex > 0 ? 'true' : undefined}>
+          {row.map((image) => (
+            <img
+              src={image.src}
+              alt={rowIndex === 0 ? image.alt : ''}
+              loading="lazy"
+              class="h-44 w-64 rounded-2xl object-cover sm:h-56 sm:w-80"
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .photo-band {
+    animation: photo-band-scroll 45s linear infinite;
+  }
+
+  .photo-band:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes photo-band-scroll {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-band {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+    }
+  }
+</style>

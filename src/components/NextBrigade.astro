@@ -1,0 +1,33 @@
+---
+import { localizePath, type Locale } from '../lib/i18n';
+import { formatProjectDates, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const projectsHref = localizePath(locale, 'projects');
+
+const ui = {
+  es: { label: 'Próxima brigada', cta: 'Ver proyectos' },
+  en: { label: 'Next brigade', cta: 'See projects' },
+}[locale];
+
+const dates = formatProjectDates(project.startDate, project.endDate, locale);
+const place = project.location ?? project.title;
+---
+
+<div class="bg-olive text-cream">
+  <div class="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 text-xs font-semibold uppercase tracking-[0.14em]">
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="text-cream/60">{ui.label}</span>
+      {dates && <span>{dates}</span>}
+      <span class="text-cream/85">{place}</span>
+    </p>
+    <a href={projectsHref} class="underline decoration-cream/30 underline-offset-4 transition hover:text-sand">
+      {ui.cta}
+    </a>
+  </div>
+</div>

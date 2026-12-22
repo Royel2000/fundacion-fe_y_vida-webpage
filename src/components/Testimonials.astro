@@ -1,0 +1,56 @@
+---
+import type { Locale } from '../lib/i18n';
+import type { Testimonial } from '../lib/testimonials';
+import { sanityImageUrl } from '../lib/sanityClient';
+
+interface Props {
+  items: Testimonial[];
+  locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+
+const ui = {
+  es: { eyebrow: 'Testimonios', title: 'Voces de la comunidad' },
+  en: { eyebrow: 'Testimonials', title: 'Voices from the community' },
+}[locale];
+---
+
+{items.length > 0 && (
+  <section class="section-pad bg-sand">
+    <div class="container-page">
+      <p class="eyebrow text-olive">{ui.eyebrow}</p>
+      <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+        {ui.title}
+      </h2>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.slice(0, 6).map((item) => {
+          const image = sanityImageUrl(item.image, 400);
+
+          return (
+            <figure class="flex flex-col rounded-3xl border border-forest/10 bg-cream/70 p-6 sm:p-7">
+              <blockquote class="flex-1 font-display text-lg leading-snug tracking-tight text-forest">
+                “{item.quote}”
+              </blockquote>
+              <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-4">
+                {image && (
+                  <img
+                    src={image}
+                    alt={item.image?.alt ?? item.author}
+                    loading="lazy"
+                    class="h-10 w-10 rounded-full object-cover"
+                  />
+                )}
+                <div>
+                  <p class="text-sm font-semibold text-forest">{item.author}</p>
+                  {item.role && <p class="text-xs uppercase tracking-[0.14em] text-ink/45">{item.role}</p>}
+                </div>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}

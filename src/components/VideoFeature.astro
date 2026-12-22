@@ -1,0 +1,85 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  youtubeId: string;
+  locale: Locale;
+}
+
+const { youtubeId, locale } = Astro.props;
+
+const ui = {
+  es: {
+    eyebrow: 'Video',
+    title: 'Conoce nuestro trabajo',
+    description: 'Un vistazo a las brigadas y a las comunidades que acompañamos.',
+    play: 'Reproducir video',
+  },
+  en: {
+    eyebrow: 'Video',
+    title: 'See our work',
+    description: 'A glimpse of our brigades and the communities we serve.',
+    play: 'Play video',
+  },
+}[locale];
+
+const thumbnail = `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`;
+const thumbnailFallback = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+---
+
+<section class="section-pad bg-sand">
+  <div class="container-page grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-center lg:gap-14">
+    <div>
+      <p class="eyebrow text-olive">{ui.eyebrow}</p>
+      <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+        {ui.title}
+      </h2>
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-ink/60 sm:text-base">{ui.description}</p>
+    </div>
+
+    <div data-video data-video-id={youtubeId} class="relative aspect-video overflow-hidden rounded-3xl bg-forest">
+      <img
+        src={thumbnail}
+        alt=""
+        loading="lazy"
+        class="h-full w-full object-cover opacity-85"
+        onerror={`this.onerror=null;this.src='${thumbnailFallback}'`}
+      />
+      <button
+        type="button"
+        data-video-play
+        aria-label={ui.play}
+        class="absolute inset-0 grid place-items-center bg-forest/10 transition hover:bg-forest/20"
+      >
+        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-cream/90 text-forest shadow-lg transition hover:scale-105">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="ml-1 h-6 w-6" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const wrapper of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    const button = wrapper.querySelector<HTMLButtonElement>('[data-video-play]');
+
+    button?.addEventListener(
+      'click',
+      () => {
+        const id = wrapper.dataset.videoId;
+        if (!id) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        iframe.title = button.getAttribute('aria-label') ?? 'YouTube video';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        iframe.className = 'h-full w-full border-0';
+        wrapper.replaceChildren(iframe);
+      },
+      { once: true },
+    );
+  }
+</script>

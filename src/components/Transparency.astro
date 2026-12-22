@@ -1,0 +1,72 @@
+---
+import { localizePath, type Locale } from '../lib/i18n';
+import type { SiteContent } from '../data/content/types';
+
+interface Props {
+  content: SiteContent;
+  locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+
+const ui = {
+  es: {
+    eyebrow: 'Transparencia',
+    title: 'Cuentas claras',
+    description:
+      'Publicamos cómo tratamos tus datos y tus donativos. Si necesitas un recibo o tienes una duda, escríbenos.',
+    links: [
+      { label: 'Aviso de privacidad', page: 'privacy' as const },
+      { label: 'Términos de uso', page: 'terms' as const },
+      { label: 'Reembolsos', page: 'refunds' as const },
+    ],
+    contact: 'Contacto',
+  },
+  en: {
+    eyebrow: 'Transparency',
+    title: 'Clear accounts',
+    description:
+      'We publish how we handle your data and your donations. If you need a receipt or have a question, contact us.',
+    links: [
+      { label: 'Privacy notice', page: 'privacy' as const },
+      { label: 'Terms of use', page: 'terms' as const },
+      { label: 'Refunds', page: 'refunds' as const },
+    ],
+    contact: 'Contact',
+  },
+}[locale];
+---
+
+<section class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="grid gap-8 rounded-[2rem] border border-line bg-sand/40 p-8 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-14">
+      <div>
+        <p class="eyebrow text-olive">{ui.eyebrow}</p>
+        <h2 class="mt-4 font-display text-[clamp(1.9rem,3.5vw,2.8rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+          {ui.title}
+        </h2>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{ui.description}</p>
+        <a
+          href={localizePath(locale, 'contact')}
+          class="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive"
+        >
+          {ui.contact} · {content.site.email}
+        </a>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        {ui.links.map((link) => (
+          <a
+            href={localizePath(locale, link.page)}
+            class="group flex flex-col justify-between gap-6 rounded-2xl border border-line bg-cream p-5 transition hover:border-olive/40 hover:shadow-md hover:shadow-forest/5"
+          >
+            <span class="font-display text-lg font-medium leading-snug tracking-tight text-forest">
+              {link.label}
+            </span>
+            <span class="text-olive transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

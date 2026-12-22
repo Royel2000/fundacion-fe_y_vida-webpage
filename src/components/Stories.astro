@@ -1,0 +1,91 @@
+---
+import { localizePath, type Locale } from '../lib/i18n';
+import { formatNoteDate } from '../lib/notes';
+import { noteImageUrl, type NoteListItem } from '../lib/posts';
+
+interface Props {
+  posts: NoteListItem[];
+  locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+const base = localizePath(locale, 'notes');
+const notesHref = base;
+const items = posts.filter((post) => post.coverImage).slice(0, 3);
+
+const ui = {
+  es: {
+    eyebrow: 'Historias',
+    title: 'Lo último desde la comunidad',
+    description: 'Notas, avances y momentos de las brigadas.',
+    cta: 'Ver todas las notas',
+    read: 'Leer nota',
+  },
+  en: {
+    eyebrow: 'Stories',
+    title: 'Latest from the community',
+    description: 'Notes, updates and moments from our brigades.',
+    cta: 'See all notes',
+    read: 'Read note',
+  },
+}[locale];
+---
+
+{items.length > 0 && (
+  <section class="section-pad bg-cream">
+    <div class="container-page">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow text-olive">{ui.eyebrow}</p>
+          <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+            {ui.title}
+          </h2>
+          <p class="mt-3 max-w-md text-sm leading-relaxed text-ink/60">{ui.description}</p>
+        </div>
+        <a href={notesHref} class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+          {ui.cta}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((post) => {
+          const href = `${base}/${post.slug}`;
+          const image = noteImageUrl(post.coverImage, 900);
+
+          return (
+            <article class="group overflow-hidden rounded-3xl border border-forest/10 bg-cream/70 transition hover:-translate-y-1 hover:border-olive/30 hover:shadow-xl hover:shadow-forest/5">
+              <a href={href} class="block">
+                <div class="relative aspect-[16/10] overflow-hidden bg-sand">
+                  {image && (
+                    <img
+                      src={image}
+                      alt={post.coverImage?.alt ?? post.title}
+                      loading="lazy"
+                      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div class="p-6">
+                  <time datetime={post.publishedAt} class="text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+                    {formatNoteDate(post.publishedAt, locale)}
+                  </time>
+                  <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-forest">
+                    {post.title}
+                  </h3>
+                  {post.excerpt && (
+                    <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{post.excerpt}</p>
+                  )}
+                  <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
+                    {ui.read}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}

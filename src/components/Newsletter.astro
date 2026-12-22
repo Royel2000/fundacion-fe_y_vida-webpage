@@ -1,0 +1,117 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+// El formulario solo aparece cuando hay un proveedor de correo configurado.
+const enabled = Boolean(import.meta.env.RESEND_API_KEY && import.meta.env.RESEND_AUDIENCE_ID);
+
+const ui = {
+  es: {
+    eyebrow: 'Novedades',
+    title: 'Recibe nuestras notas',
+    description: 'Historias de las brigadas y avances de la Fundación, de vez en cuando.',
+    placeholder: 'tu@correo.com',
+    cta: 'Suscribirme',
+    sending: 'Enviando…',
+    success: '¡Gracias! Revisa tu correo para confirmar.',
+    error: 'No se pudo completar. Intenta de nuevo.',
+    invalid: 'Escribe un correo válido.',
+  },
+  en: {
+    eyebrow: 'Updates',
+    title: 'Get our notes',
+    description: 'Brigade stories and Foundation updates, once in a while.',
+    placeholder: 'you@email.com',
+    cta: 'Subscribe',
+    sending: 'Sending…',
+    success: 'Thank you! Check your inbox to confirm.',
+    error: 'Something went wrong. Please try again.',
+    invalid: 'Enter a valid email.',
+  },
+}[locale];
+---
+
+{enabled && (
+  <section class="bg-sand">
+    <div class="container-page flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <p class="eyebrow text-olive">{ui.eyebrow}</p>
+        <h2 class="mt-3 font-display text-2xl font-semibold tracking-tight text-forest sm:text-3xl">{ui.title}</h2>
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-ink/60">{ui.description}</p>
+      </div>
+
+      <form
+        data-newsletter
+        data-msg-sending={ui.sending}
+        data-msg-success={ui.success}
+        data-msg-error={ui.error}
+        data-msg-invalid={ui.invalid}
+        class="w-full max-w-md"
+      >
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <label class="sr-only" for="newsletter-email">{ui.placeholder}</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder={ui.placeholder}
+            class="w-full rounded-full border border-line bg-cream px-5 py-3.5 text-sm text-forest outline-none transition focus:border-olive/50"
+          />
+          <button
+            type="submit"
+            class="shrink-0 rounded-full bg-forest px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-cream transition hover:bg-olive disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {ui.cta}
+          </button>
+        </div>
+        <p data-newsletter-status role="status" aria-live="polite" class="mt-2 min-h-5 text-xs text-ink/60"></p>
+      </form>
+    </div>
+  </section>
+)}
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {
+    const status = form.querySelector<HTMLElement>('[data-newsletter-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!input) return;
+
+      const email = input.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        if (status) status.textContent = form.dataset.msgInvalid ?? '';
+        return;
+      }
+
+      if (button) button.disabled = true;
+      if (status) status.textContent = form.dataset.msgSending ?? '';
+
+      try {
+        const response = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+
+        if (!response.ok) throw new Error(String(response.status));
+
+        if (status) status.textContent = form.dataset.msgSuccess ?? '';
+        form.reset();
+      } catch {
+        if (status) status.textContent = form.dataset.msgError ?? '';
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>

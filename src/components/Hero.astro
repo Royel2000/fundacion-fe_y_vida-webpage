@@ -4,6 +4,7 @@ import heroImage from '../assets/images/hero.jpg';
 import { localizePath, type Locale } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
 import { formatFeaturedStat, type Project } from '../lib/projects';
+import { getYoutubeId } from '../lib/youtube';
 import type { SiteContent } from '../data/content/types';
 
 interface Props {
@@ -28,23 +29,6 @@ const background = content.home.hero.backgroundVideo;
 const source = background?.source ?? 'image';
 const localVideo = background?.localUrl?.trim() ?? '';
 const youtubeUrl = background?.youtubeUrl?.trim() ?? '';
-
-function getYoutubeId(url: string): string | null {
-  if (!url) return null;
-
-  const patterns = [
-    /youtu\.be\/([\w-]{11})/,
-    /[?&]v=([\w-]{11})/,
-    /youtube(?:-nocookie)?\.com\/(?:embed|shorts|live)\/([\w-]{11})/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-
-  return /^[\w-]{11}$/.test(url) ? url : null;
-}
 
 const localSrc = source === 'local' ? localVideo : '';
 const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;

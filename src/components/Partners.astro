@@ -1,0 +1,44 @@
+---
+import type { Locale } from '../lib/i18n';
+import type { Partner } from '../lib/partners';
+import { sanityImageUrl } from '../lib/sanityClient';
+
+interface Props {
+  items: Partner[];
+  locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+const label = locale === 'es' ? 'Aliados' : 'Partners';
+---
+
+{items.length > 0 && (
+  <section class="bg-cream py-12">
+    <div class="container-page">
+      <p class="text-center text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">{label}</p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+        {items.map((item) => {
+          const logo = sanityImageUrl(item.logo, 240);
+          if (!logo) return null;
+
+          const image = (
+            <img
+              src={logo}
+              alt={item.name}
+              loading="lazy"
+              class="max-h-12 w-auto opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0"
+            />
+          );
+
+          return item.url ? (
+            <a href={item.url} target="_blank" rel="noopener noreferrer" class="block">
+              {image}
+            </a>
+          ) : (
+            image
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}

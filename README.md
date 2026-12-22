@@ -107,6 +107,8 @@ SPEI manual.
 | `SANITY_DATASET` | Dataset de Sanity | Build | No |
 | `SANITY_API_VERSION` | Versión de la API | Build | No |
 | `SANITY_READ_TOKEN` | Leer datasets privados | Build | No |
+| `RESEND_API_KEY` | Suscripciones de la newsletter | Endpoint serverless | No |
+| `RESEND_AUDIENCE_ID` | Audiencia de Resend | Endpoint serverless | No |
 
 `STRIPE_SECRET_KEY` **nunca** debe llevar el prefijo `PUBLIC_`.
 

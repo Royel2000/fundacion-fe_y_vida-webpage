@@ -18,11 +18,22 @@ import PageCTA from '../components/PageCTA.astro';
 import NotesList from '../components/NotesList.astro';
 import LegalText from '../components/LegalText.astro';
 import WaysToHelp from '../components/WaysToHelp.astro';
+import NextBrigade from '../components/NextBrigade.astro';
+import PhotoBand from '../components/PhotoBand.astro';
+import VideoFeature from '../components/VideoFeature.astro';
+import Stories from '../components/Stories.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Partners from '../components/Partners.astro';
+import Transparency from '../components/Transparency.astro';
+import Newsletter from '../components/Newsletter.astro';
 import Footer from '../components/Footer.astro';
 import { legalContent, legalPageKeys, type LegalPageKey } from '../data/legal';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
 import { fetchNotes } from '../lib/posts';
 import { fetchProjects, partitionProjects, projectImageUrl } from '../lib/projects';
+import { fetchTestimonials } from '../lib/testimonials';
+import { fetchPartners } from '../lib/partners';
+import { getYoutubeId } from '../lib/youtube';
 
 interface Props {
   locale: Locale;
@@ -31,11 +42,31 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const content = await getContent(locale);
-const notes = page === 'notes' ? await fetchNotes(locale) : [];
+const notes = page === 'notes' || page === 'home' ? await fetchNotes(locale) : [];
 const projects =
   page === 'home' || page === 'projects' ? await fetchProjects(locale) : null;
 const projectGroups = projects ? partitionProjects(projects) : null;
+const testimonials = page === 'home' ? await fetchTestimonials(locale) : [];
+const partners = page === 'home' ? await fetchPartners() : [];
 const meta = content.meta[page];
+
+const bandImages = (projects ?? [])
+  .flatMap((project) => {
+    const images = [
+      ...(project.gallery ?? []),
+      ...(project.resultsImages ?? []),
+      ...(project.image ? [project.image] : []),
+    ];
+
+    return images.map((image, index) => ({
+      src: projectImageUrl(image, 800) ?? '',
+      alt: `${project.title} ${index + 1}`,
+    }));
+  })
+  .filter((image) => image.src);
+
+const youtubeId = getYoutubeId(content.home.hero.backgroundVideo?.youtubeUrl?.trim() ?? '');
+const nextProject = projectGroups?.upcoming[0] ?? null;
 
 const featuredForOg =
   projectGroups?.upcoming[0] ??
@@ -84,6 +115,7 @@ function ctaDescription(key: SubPage): string {
   <main>
     {page === 'home' && (
       <>
+        {nextProject && <NextBrigade project={nextProject} locale={locale} />}
         <Hero
           content={content}
           locale={locale}
@@ -98,6 +130,13 @@ function ctaDescription(key: SubPage): string {
             project={projectGroups?.featured ?? null}
           />
         )}
+        <PhotoBand images={bandImages} />
+        {youtubeId && <VideoFeature youtubeId={youtubeId} locale={locale} />}
+        <Stories posts={notes} locale={locale} />
+        <Testimonials items={testimonials} locale={locale} />
+        <Partners items={partners} locale={locale} />
+        <Transparency content={content} locale={locale} />
+        <Newsletter locale={locale} />
         <Donate content={content} locale={locale} compact />
       </>
     )}
