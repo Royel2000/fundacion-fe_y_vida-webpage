@@ -1,0 +1,101 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const ui = {
+  es: {
+    group: 'Accesibilidad',
+    font: 'Cambiar tamaño de letra',
+    contrast: 'Activar alto contraste',
+  },
+  en: {
+    group: 'Accessibility',
+    font: 'Change text size',
+    contrast: 'Toggle high contrast',
+  },
+}[locale];
+---
+
+<div class="flex items-center gap-2" data-a11y role="group" aria-label={ui.group}>
+  <button
+    type="button"
+    data-a11y-font
+    title={ui.font}
+    aria-label={ui.font}
+    class="flex h-9 min-w-9 items-center justify-center rounded-full border border-cream/20 px-2 text-xs font-semibold text-cream/70 transition hover:border-leaf/60 hover:text-cream"
+  >
+    A+
+  </button>
+  <button
+    type="button"
+    data-a11y-contrast
+    title={ui.contrast}
+    aria-label={ui.contrast}
+    aria-pressed="false"
+    class="flex h-9 w-9 items-center justify-center rounded-full border border-cream/20 text-cream/70 transition hover:border-leaf/60 hover:text-cream aria-pressed:border-leaf aria-pressed:bg-leaf/20"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const KEY = 'fyv-a11y';
+  const root = document.documentElement;
+  const fontButton = document.querySelector<HTMLButtonElement>('[data-a11y-font]');
+  const contrastButton = document.querySelector<HTMLButtonElement>('[data-a11y-contrast]');
+
+  const read = (): { font?: string; contrast?: boolean } => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}');
+    } catch {
+      return {};
+    }
+  };
+
+  const save = (value: { font?: string; contrast?: boolean }) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(value));
+    } catch {
+      // Sin almacenamiento: los cambios aplican solo en esta página.
+    }
+  };
+
+  const fonts = ['normal', 'large', 'xlarge'];
+  let state = read();
+
+  const apply = () => {
+    root.classList.remove('a11y-font-large', 'a11y-font-xlarge');
+    if (state.font === 'large') root.classList.add('a11y-font-large');
+    if (state.font === 'xlarge') root.classList.add('a11y-font-xlarge');
+    root.classList.toggle('a11y-contrast', Boolean(state.contrast));
+
+    if (fontButton) {
+      fontButton.dataset.level = state.font ?? 'normal';
+      fontButton.textContent = state.font === 'xlarge' ? 'A++' : 'A+';
+    }
+    contrastButton?.setAttribute('aria-pressed', String(Boolean(state.contrast)));
+  };
+
+  fontButton?.addEventListener('click', () => {
+    const current = fonts.indexOf(state.font ?? 'normal');
+    state = { ...state, font: fonts[(current + 1) % fonts.length] };
+    save(state);
+    apply();
+  });
+
+  contrastButton?.addEventListener('click', () => {
+    state = { ...state, contrast: !state.contrast };
+    save(state);
+    apply();
+  });
+
+  apply();
+</script>

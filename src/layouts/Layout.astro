@@ -61,6 +61,16 @@ const xDefault = alternates.find((alternate) => alternate.locale === defaultLoca
     <script is:inline>
       (() => {
         try {
+          const prefs = JSON.parse(localStorage.getItem('fyv-a11y') || '{}');
+          const root = document.documentElement;
+          if (prefs.font === 'large' || prefs.font === 'xlarge') root.classList.add('a11y-font-' + prefs.font);
+          if (prefs.contrast) root.classList.add('a11y-contrast');
+        } catch {}
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        try {
           if (sessionStorage.getItem('fyv-page-transition') === '1') {
             sessionStorage.removeItem('fyv-page-transition');
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

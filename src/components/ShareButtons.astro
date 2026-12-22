@@ -1,0 +1,85 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  url: string;
+  locale: Locale;
+}
+
+const { title, url, locale } = Astro.props;
+
+const ui = {
+  es: { share: 'Compartir', copy: 'Copiar enlace', copied: '¡Copiado!' },
+  en: { share: 'Share', copy: 'Copy link', copied: 'Copied!' },
+}[locale];
+
+const encodedUrl = encodeURIComponent(url);
+const encodedText = encodeURIComponent(title);
+
+const links = [
+  {
+    name: 'WhatsApp',
+    href: `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
+    path: 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1.1-1.4-1.1-2.7 0-1.3.7-1.9.9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2 0 .4-.1.6l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.3.1.2.1.8-.1 1.4Z',
+  },
+  {
+    name: 'Facebook',
+    href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    path: 'M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.6V13h2.8v8h3.1Z',
+  },
+  {
+    name: 'X',
+    href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}`,
+    path: 'M17.5 3h3l-6.6 7.5L21.8 21h-6l-4.7-6.2L5.7 21h-3l7-8L2.5 3h6.2l4.3 5.7L17.5 3Zm-1 16h1.7L7.6 4.7H5.8L16.5 19Z',
+  },
+];
+---
+
+<div class="flex flex-wrap items-center gap-2" data-share data-url={url}>
+  <span class="mr-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">{ui.share}</span>
+
+  {links.map((link) => (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={link.name}
+      class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-cream text-forest transition hover:border-leaf/60 hover:bg-leaf/10"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+        <path d={link.path} />
+      </svg>
+    </a>
+  ))}
+
+  <button
+    type="button"
+    data-share-copy
+    data-copied-label={ui.copied}
+    class="rounded-full border border-line bg-cream px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest transition hover:border-leaf/60 hover:bg-leaf/10"
+  >
+    {ui.copy}
+  </button>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-share]')) {
+    const button = root.querySelector<HTMLButtonElement>('[data-share-copy]');
+
+    button?.addEventListener('click', async () => {
+      const url = root.dataset.url || window.location.href;
+      const original = button.textContent;
+
+      try {
+        await navigator.clipboard.writeText(url);
+        button.textContent = button.dataset.copiedLabel || 'Copied';
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      } catch {
+        // Si el navegador bloquea el portapapeles, no se cambia el texto.
+      }
+    });
+  }
+</script>

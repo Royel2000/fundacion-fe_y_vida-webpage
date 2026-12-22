@@ -4,6 +4,7 @@ import Layout from './Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PageCTA from '../components/PageCTA.astro';
+import ShareButtons from '../components/ShareButtons.astro';
 import Footer from '../components/Footer.astro';
 import { localizePath, type Locale } from '../lib/i18n';
 import { formatNoteDate, notesUi } from '../lib/notes';
@@ -24,6 +25,7 @@ const cover = noteImageUrl(note.coverImage, 1600);
 const coverSmall = noteImageUrl(note.coverImage, 800);
 const bodyHtml = toHTML(note.body ?? []);
 const pageTitle = `${note.title} | ${content.site.legalName}`;
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafundacion.org').href;
 ---
 
 <Layout
@@ -74,6 +76,10 @@ const pageTitle = `${note.title} | ${content.site.legalName}`;
           )}
 
           <div class="note-body mt-10" set:html={bodyHtml} />
+
+          <div class="mt-10 border-t border-line pt-6">
+            <ShareButtons title={note.title} url={shareUrl} locale={locale} />
+          </div>
         </div>
       </div>
     </article>

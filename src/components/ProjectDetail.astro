@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
 import PageHeader from './PageHeader.astro';
+import ShareButtons from './ShareButtons.astro';
 import { getContent, type Locale } from '../data/content';
 import { localizePath } from '../lib/i18n';
 import { renderInline } from '../lib/richText';
@@ -82,6 +83,8 @@ const descriptionText = project.description
 const resultParagraphs = project.results
   ? project.results.split(/\n{2,}/).map((paragraph) => paragraph.trim()).filter(Boolean)
   : [];
+
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafundacion.org').href;
 ---
 
 <Layout
@@ -104,13 +107,16 @@ const resultParagraphs = project.results
 
     <section class="section-pad bg-cream">
       <div class="container-page">
-        <a
-          href={projectsHref}
-          class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf transition hover:text-forest"
-        >
-          <span aria-hidden="true">←</span>
-          {ui.back}
-        </a>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <a
+            href={projectsHref}
+            class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-leaf transition hover:text-forest"
+          >
+            <span aria-hidden="true">←</span>
+            {ui.back}
+          </a>
+          <ShareButtons title={project.title} url={shareUrl} locale={locale} />
+        </div>
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
           <div class="overflow-hidden rounded-3xl bg-sand">

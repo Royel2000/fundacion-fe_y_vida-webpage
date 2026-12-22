@@ -518,6 +518,29 @@ const defaultAmounts: Record<DonationCurrency, number> = {
       updateCurrency(currency);
       updateFrequency(frequency);
 
+      const params = new URLSearchParams(window.location.search);
+      const currencyParam = params.get('currency');
+      if (currencyParam === 'usd' || currencyParam === 'mxn') updateCurrency(currencyParam);
+
+      const frequencyParam = params.get('frequency');
+      if (frequencyParam === 'once' || frequencyParam === 'monthly') updateFrequency(frequencyParam);
+
+      const amountParam = Number(params.get('amount'));
+      if (Number.isFinite(amountParam) && amountParam > 0) {
+        const presets = config.presets[currency] ?? [];
+
+        if (presets.includes(amountParam)) {
+          selectedAmount = amountParam;
+          customAmount = null;
+          rootEl.querySelectorAll<HTMLButtonElement>('[data-amount]').forEach((button) => {
+            setActive(button, Number(button.dataset.amount) === selectedAmount);
+          });
+        } else if (customInput) {
+          customInput.value = String(amountParam);
+          customAmount = amountParam;
+        }
+      }
+
       if (submitLabel) {
         submitLabel.dataset.continueLabel = submitLabel.textContent ?? '';
       }

@@ -11,6 +11,7 @@ import Donate from '../components/Donate.astro';
 import History from '../components/History.astro';
 import UpcomingProjects from '../components/UpcomingProjects.astro';
 import Contact from '../components/Contact.astro';
+import VolunteerForm from '../components/VolunteerForm.astro';
 import DonationForm from '../components/DonationForm.astro';
 import DonationOptions from '../components/DonationOptions.astro';
 import PageHeader from '../components/PageHeader.astro';
@@ -20,6 +21,7 @@ import LegalText from '../components/LegalText.astro';
 import WaysToHelp from '../components/WaysToHelp.astro';
 import NextBrigade from '../components/NextBrigade.astro';
 import PhotoBand from '../components/PhotoBand.astro';
+import MapSection from '../components/MapSection.astro';
 import VideoFeature from '../components/VideoFeature.astro';
 import Stories from '../components/Stories.astro';
 import Testimonials from '../components/Testimonials.astro';
@@ -28,6 +30,7 @@ import Newsletter from '../components/Newsletter.astro';
 import Footer from '../components/Footer.astro';
 import { legalContent, legalPageKeys, type LegalPageKey } from '../data/legal';
 import { getContent, type Locale, type PageKey, type SiteContent } from '../data/content';
+import { localizePath } from '../lib/i18n';
 import { fetchNotes } from '../lib/posts';
 import { fetchProjects, partitionProjects, projectImageUrl } from '../lib/projects';
 import { fetchTestimonials } from '../lib/testimonials';
@@ -129,6 +132,7 @@ function ctaDescription(key: SubPage): string {
             project={projectGroups?.featured ?? null}
           />
         )}
+        {projects && <MapSection projects={projects} locale={locale} />}
         <PhotoBand images={bandImages} />
         {featureVideoId && <VideoFeature youtubeId={featureVideoId} locale={locale} />}
         <Stories posts={notes} locale={locale} />
@@ -264,6 +268,7 @@ function ctaDescription(key: SubPage): string {
           description={content.pages.contact.headerDescription}
         />
         <Contact content={content} locale={locale} />
+        <VolunteerForm locale={locale} email={content.site.email} />
         <FAQ content={content} />
       </>
     )}
@@ -278,6 +283,20 @@ function ctaDescription(key: SubPage): string {
           title={content.pages.donate.headerTitle}
           description={content.pages.donate.headerDescription}
         />
+        <div class="bg-leaf/10">
+          <div class="container-page flex flex-wrap items-center justify-between gap-3 py-4">
+            <p class="text-sm font-medium text-forest">
+              {locale === 'es' ? '¿Sabías que puedes donar cada mes?' : 'Did you know you can give monthly?'}
+            </p>
+            <a
+              href={`${localizePath(locale, 'donate')}?frequency=monthly`}
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-forest underline decoration-leaf/50 underline-offset-4 transition hover:text-leaf"
+            >
+              {locale === 'es' ? 'Hazlo mensual' : 'Make it monthly'}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
         <DonationForm content={content} locale={locale} />
         <DonationOptions content={content} locale={locale} />
       </>

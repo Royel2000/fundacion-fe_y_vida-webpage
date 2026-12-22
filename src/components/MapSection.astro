@@ -1,0 +1,160 @@
+---
+import mexicoSvg from '../assets/map/mexico-states.svg?raw';
+import { localizePath, type Locale } from '../lib/i18n';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  locale: Locale;
+}
+
+const { projects, locale } = Astro.props;
+const projectsHref = localizePath(locale, 'projects');
+
+const ui = {
+  es: {
+    eyebrow: 'Dónde trabajamos',
+    title: 'Cerca de las comunidades',
+    description:
+      'Cada brigada nos lleva a un lugar distinto. Este mapa se actualiza con los proyectos publicados.',
+    projects: 'proyectos',
+    project: 'proyecto',
+    cta: 'Ver todos los proyectos',
+    mapLabel: 'Mapa de México con los estados donde la Fundación ha trabajado',
+  },
+  en: {
+    eyebrow: 'Where we work',
+    title: 'Close to communities',
+    description:
+      'Every brigade takes us somewhere different. This map updates with published projects.',
+    projects: 'projects',
+    project: 'project',
+    cta: 'See all projects',
+    mapLabel: 'Map of Mexico highlighting the states where the Foundation has worked',
+  },
+}[locale];
+
+const stateNames: Array<[string, string]> = [
+  ['aguascalientes', 'AGS'],
+  ['baja california sur', 'BCS'],
+  ['baja california', 'BCN'],
+  ['campeche', 'CAM'],
+  ['chiapas', 'CHP'],
+  ['chihuahua', 'CHI'],
+  ['ciudad de mexico', 'CMX'],
+  ['mexico city', 'CMX'],
+  ['coahuila', 'COA'],
+  ['colima', 'COL'],
+  ['durango', 'DUR'],
+  ['guanajuato', 'GTO'],
+  ['guerrero', 'GRO'],
+  ['hidalgo', 'HGO'],
+  ['jalisco', 'JAL'],
+  ['estado de mexico', 'MEX'],
+  ['state of mexico', 'MEX'],
+  ['michoacan', 'MIC'],
+  ['morelos', 'MOR'],
+  ['nayarit', 'NAY'],
+  ['nuevo leon', 'NLE'],
+  ['oaxaca', 'OAX'],
+  ['puebla', 'PUE'],
+  ['queretaro', 'QRO'],
+  ['quintana roo', 'ROO'],
+  ['san luis potosi', 'SLP'],
+  ['sinaloa', 'SIN'],
+  ['sonora', 'SON'],
+  ['tabasco', 'TAB'],
+  ['tamaulipas', 'TAM'],
+  ['tlaxcala', 'TLA'],
+  ['veracruz', 'VER'],
+  ['yucatan', 'YUC'],
+  ['zacatecas', 'ZAC'],
+];
+
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+const matchedStates = new Set<string>();
+const locationGroups = new Map<string, number>();
+
+for (const project of projects) {
+  const location = project.location?.trim();
+  if (!location) continue;
+
+  locationGroups.set(location, (locationGroups.get(location) ?? 0) + 1);
+
+  const normalized = normalize(location);
+  for (const [name, id] of stateNames) {
+    if (normalized.includes(name)) matchedStates.add(id);
+  }
+}
+
+const locations = [...locationGroups.entries()].sort((a, b) => b[1] - a[1]);
+const map = mexicoSvg.replace(/id="([A-Z]{3})"/g, (match, id: string) =>
+  matchedStates.has(id) ? `id="${id}" class="state-on"` : match,
+);
+---
+
+<section id="donde-trabajamos" class="section-pad bg-cream">
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
+      <div class="fyv-map rounded-[2rem] border border-line bg-sand/30 p-6 sm:p-10">
+        <Fragment set:html={map} />
+      </div>
+
+      <div>
+        <p class="eyebrow text-leaf">{ui.eyebrow}</p>
+        <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+          {ui.title}
+        </h2>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-ink/60 sm:text-base">{ui.description}</p>
+
+        {locations.length > 0 && (
+          <ul class="mt-8 space-y-3">
+            {locations.map(([location, count]) => (
+              <li class="flex items-center justify-between gap-4 rounded-2xl border border-line bg-sand/40 px-5 py-4">
+                <span class="flex items-center gap-3 text-sm font-semibold text-forest">
+                  <span class="h-2.5 w-2.5 rounded-full bg-leaf" aria-hidden="true"></span>
+                  {location}
+                </span>
+                <span class="text-xs uppercase tracking-[0.14em] text-ink/40">
+                  {count} {count === 1 ? ui.project : ui.projects}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <a
+          href={projectsHref}
+          class="mt-7 inline-flex items-center gap-2 rounded-full border border-leaf/50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-leaf/10"
+        >
+          {ui.cta}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .fyv-map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .fyv-map path {
+    fill: #dbe7f0;
+    stroke: var(--color-cream);
+    stroke-width: 1.5;
+    transition: fill 300ms ease;
+  }
+
+  .fyv-map path.state-on {
+    fill: var(--color-leaf);
+  }
+</style>

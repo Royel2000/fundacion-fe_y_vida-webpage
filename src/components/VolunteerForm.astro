@@ -1,0 +1,145 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  email: string;
+}
+
+const { locale, email } = Astro.props;
+
+const ui = {
+  es: {
+    eyebrow: 'Voluntariado',
+    title: 'Súmate al equipo',
+    description:
+      'Déjanos tus datos y te contactamos cuando haya una brigada o una actividad cerca de ti.',
+    name: 'Nombre',
+    email: 'Correo',
+    availability: 'Disponibilidad',
+    options: ['Entre semana', 'Fines de semana', 'Brigadas completas', 'En línea'],
+    skills: '¿En qué te gustaría ayudar?',
+    placeholder: 'Medicina, educación, fotografía, logística…',
+    cta: 'Enviar por correo',
+    note: 'Se abrirá tu aplicación de correo con el mensaje listo para enviar.',
+    subject: 'Voluntariado',
+  },
+  en: {
+    eyebrow: 'Volunteering',
+    title: 'Join the team',
+    description:
+      'Leave your details and we will contact you when there is a brigade or activity near you.',
+    name: 'Name',
+    email: 'Email',
+    availability: 'Availability',
+    options: ['Weekdays', 'Weekends', 'Full brigades', 'Online'],
+    skills: 'How would you like to help?',
+    placeholder: 'Medicine, education, photography, logistics…',
+    cta: 'Send by email',
+    note: 'Your email app will open with the message ready to send.',
+    subject: 'Volunteering',
+  },
+}[locale];
+---
+
+<section id="voluntariado" class="section-pad bg-sand">
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div>
+        <p class="eyebrow text-leaf">{ui.eyebrow}</p>
+        <h2 class="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-forest">
+          {ui.title}
+        </h2>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-ink/60 sm:text-base">{ui.description}</p>
+      </div>
+
+      <form
+        data-volunteer
+        data-email={email}
+        data-subject={ui.subject}
+        class="rounded-3xl border border-line bg-cream p-6 sm:p-8"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">{ui.name}</span>
+            <input
+              type="text"
+              name="name"
+              required
+              autocomplete="name"
+              class="mt-2 w-full rounded-2xl border border-line bg-sand/40 px-4 py-3 text-sm text-forest outline-none transition focus:border-leaf/50 focus:bg-cream"
+            />
+          </label>
+
+          <label class="block">
+            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">{ui.email}</span>
+            <input
+              type="email"
+              name="email"
+              required
+              autocomplete="email"
+              class="mt-2 w-full rounded-2xl border border-line bg-sand/40 px-4 py-3 text-sm text-forest outline-none transition focus:border-leaf/50 focus:bg-cream"
+            />
+          </label>
+
+          <label class="block sm:col-span-2">
+            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">{ui.availability}</span>
+            <select
+              name="availability"
+              class="mt-2 w-full rounded-2xl border border-line bg-sand/40 px-4 py-3 text-sm text-forest outline-none transition focus:border-leaf/50 focus:bg-cream"
+            >
+              {ui.options.map((option) => <option>{option}</option>)}
+            </select>
+          </label>
+
+          <label class="block sm:col-span-2">
+            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">{ui.skills}</span>
+            <textarea
+              name="skills"
+              rows="3"
+              placeholder={ui.placeholder}
+              class="mt-2 w-full rounded-2xl border border-line bg-sand/40 px-4 py-3 text-sm text-forest outline-none transition focus:border-leaf/50 focus:bg-cream"
+            ></textarea>
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="mt-6 inline-flex items-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-forest"
+        >
+          {ui.cta}
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="mt-3 text-xs leading-relaxed text-ink/45">{ui.note}</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-volunteer]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const availability = String(data.get('availability') ?? '').trim();
+      const skills = String(data.get('skills') ?? '').trim();
+      const to = form.dataset.email ?? '';
+      const subject = form.dataset.subject ?? 'Volunteering';
+
+      const body = [
+        `${subject}`,
+        '',
+        `Nombre / Name: ${name}`,
+        `Correo / Email: ${email}`,
+        `Disponibilidad / Availability: ${availability}`,
+        '',
+        skills,
+      ].join('\n');
+
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(`${subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

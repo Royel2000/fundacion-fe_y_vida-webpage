@@ -13,6 +13,8 @@ const { content, locale, compact = false } = Astro.props;
 const copy = content.home.donate;
 const projectsHref = localizePath(locale, 'projects');
 const donateHref = localizePath(locale, 'donate');
+const quickAmounts = [25, 50, 100];
+const monthlyLabel = locale === 'es' ? 'Mensual' : 'Monthly';
 ---
 
 {compact ? (
@@ -29,7 +31,25 @@ const donateHref = localizePath(locale, 'donate');
       <p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-cream/70">
         <Fragment set:html={renderInline(copy.description)} />
       </p>
-      <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-2">
+        {quickAmounts.map((amount) => (
+          <a
+            href={`${donateHref}?amount=${amount}&currency=usd&frequency=once`}
+            class="rounded-full border border-cream/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream transition hover:border-leaf/60 hover:bg-leaf/15"
+          >
+            ${amount} USD
+          </a>
+        ))}
+        <a
+          href={`${donateHref}?frequency=monthly`}
+          class="rounded-full border border-leaf/60 bg-leaf/15 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream transition hover:bg-leaf/25"
+        >
+          {monthlyLabel}
+        </a>
+      </div>
+
+      <div class="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <a
           href={donateHref}
           class="inline-flex items-center justify-center gap-2 rounded-full bg-sand px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition hover:bg-leaf hover:text-white"

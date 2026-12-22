@@ -38,6 +38,25 @@ section {
   scroll-margin-top: 6rem;
 }
 
+/* Accesibilidad: tamaño de letra y alto contraste. */
+html.a11y-font-large {
+  font-size: 112.5%;
+}
+
+html.a11y-font-xlarge {
+  font-size: 125%;
+}
+
+html.a11y-contrast {
+  --color-cream: #ffffff;
+  --color-sand: #eef3f8;
+  --color-olive: #123f66;
+  --color-forest: #06192a;
+  --color-ink: #000000;
+  --color-line: #b6c6d4;
+  --color-leaf: #57724f;
+}
+
 ::selection {
   background: var(--color-leaf);
   color: white;

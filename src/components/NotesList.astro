@@ -17,6 +17,8 @@ const ui = notesUi[locale];
 const base = localizePath(locale, 'notes');
 
 const noteHref = (slug: string) => `${base}/${slug}`;
+const searchLabel = locale === 'es' ? 'Buscar notas…' : 'Search notes…';
+const noResults = locale === 'es' ? 'No hay notas que coincidan.' : 'No matching notes.';
 
 function imageSrcSet(image: NoteImage | null | undefined): string | undefined {
   const small = noteImageUrl(image, 450);
@@ -30,12 +32,28 @@ function imageSrcSet(image: NoteImage | null | undefined): string | undefined {
     {posts.length === 0 ? (
       <p class="max-w-xl text-sm leading-relaxed text-ink/60">{ui.empty}</p>
     ) : (
+      <>
+      <div class="mb-8 max-w-md">
+        <label class="sr-only" for="notes-search">{searchLabel}</label>
+        <input
+          id="notes-search"
+          data-notes-search
+          type="search"
+          placeholder={searchLabel}
+          class="w-full rounded-full border border-line bg-cream px-5 py-3 text-sm text-forest outline-none transition focus:border-leaf/50"
+        />
+        <p data-notes-empty hidden class="mt-3 text-sm text-ink/60">{noResults}</p>
+      </div>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => {
           const image = noteImageUrl(post.coverImage, 900);
 
           return (
-            <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream/70 transition duration-300 hover:-translate-y-1 hover:border-olive/30 hover:bg-cream hover:shadow-xl hover:shadow-forest/5">
+            <article
+              class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream/70 transition duration-300 hover:-translate-y-1 hover:border-olive/30 hover:bg-cream hover:shadow-xl hover:shadow-forest/5"
+              data-note-item
+              data-search={`${post.title} ${post.excerpt ?? ''}`.toLowerCase()}
+            >
               <a href={noteHref(post.slug)} class="block">
                 <div class="relative aspect-[16/10] overflow-hidden bg-sand">
                   {image ? (
@@ -84,6 +102,29 @@ function imageSrcSet(image: NoteImage | null | undefined): string | undefined {
           );
         })}
       </div>
+      </>
     )}
   </div>
 </section>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('[data-notes-search]');
+
+  if (search) {
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-note-item]'));
+    const empty = document.querySelector<HTMLElement>('[data-notes-empty]');
+
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+
+      for (const item of items) {
+        const matches = !query || (item.dataset.search ?? '').includes(query);
+        item.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      if (empty) empty.hidden = visible > 0;
+    });
+  }
+</script>
