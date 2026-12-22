@@ -5,6 +5,7 @@
   --color-sand: #e6eef5;
   --color-olive: #295c87;
   --color-forest: #12304a;
+  --color-leaf: #7a9474;
   --color-ink: #13232f;
   --color-line: #dbe4ec;
   --font-sans: "Montserrat Variable", "Montserrat", "Helvetica Neue", Arial, sans-serif;
@@ -38,7 +39,7 @@ section {
 }
 
 ::selection {
-  background: var(--color-olive);
+  background: var(--color-leaf);
   color: white;
 }
 
@@ -173,6 +174,28 @@ html.page-transition-reveal .page-transition__logo {
 
 details > summary {
   list-style: none;
+}
+
+/* Aparición del contenido al cargar y al revelarse con scroll. */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Texto largo justificado; los bloques centrados o de interfaz conservan su alineación. */

@@ -84,3 +84,5 @@ if (reducedMotion.matches) clearTransition();
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) clearTransition();
 });
+
+export {};
