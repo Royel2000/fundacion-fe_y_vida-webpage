@@ -14,6 +14,8 @@ export const partner = defineType({
     defineField({
       name: 'logo',
       title: 'Logo',
+      description:
+        'Se muestra pequeño en la sección de aliados. Usa un PNG o SVG con fondo transparente y buena resolución.',
       type: 'image',
       options: { hotspot: true },
       validation: (rule) => rule.required(),
@@ -32,5 +34,10 @@ export const partner = defineType({
   ],
   preview: {
     select: { title: 'name', media: 'logo' },
+    prepare: ({ title, media }) => ({
+      title: title || 'Aliado',
+      subtitle: 'Aliado',
+      media,
+    }),
   },
 })

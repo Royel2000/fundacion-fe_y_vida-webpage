@@ -54,16 +54,26 @@ const programsHref = localizePath(locale, 'programs');
               href={programsHref}
               class="group relative block overflow-hidden rounded-3xl bg-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/50"
             >
-              <Image
-                src={images[program.icon]}
-                alt={`${copy.imageAltPrefix}: ${program.title}`}
-                class="aspect-[4/5] w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
-                widths={[280, 420, 560]}
-                sizes="(min-width: 1024px) 22vw, 45vw"
-                layout="none"
-                quality={80}
-                loading="lazy"
-              />
+              {program.imageUrl ? (
+                <img
+                  src={program.imageUrl}
+                  alt={program.imageAlt ?? `${copy.imageAltPrefix}: ${program.title}`}
+                  class="aspect-[4/5] w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <Image
+                  src={images[program.icon]}
+                  alt={program.imageAlt ?? `${copy.imageAltPrefix}: ${program.title}`}
+                  class="aspect-[4/5] w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  widths={[280, 420, 560]}
+                  sizes="(min-width: 1024px) 22vw, 45vw"
+                  layout="none"
+                  quality={80}
+                  loading="lazy"
+                />
+              )}
               <div class="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/15 to-transparent" aria-hidden="true"></div>
               <h3 class="absolute inset-x-0 bottom-0 p-5 font-display text-lg font-medium leading-snug tracking-tight text-cream sm:text-xl">
                 {program.title}
@@ -73,16 +83,26 @@ const programsHref = localizePath(locale, 'programs');
         : content.programs.map((program, i) => (
         <article class="group flex flex-col overflow-hidden rounded-3xl border border-forest/10 bg-cream/70 transition duration-300 hover:-translate-y-1 hover:border-olive/30 hover:bg-cream hover:shadow-xl hover:shadow-forest/5">
           <div class="relative aspect-[16/10] overflow-hidden bg-sand">
-            <Image
-              src={images[program.icon]}
-              alt={`${copy.imageAltPrefix}: ${program.title}`}
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              widths={[140, 279, 420]}
-              sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 90vw"
-              layout="none"
-              quality={80}
-              loading="lazy"
-            />
+            {program.imageUrl ? (
+              <img
+                src={program.imageUrl}
+                alt={program.imageAlt ?? `${copy.imageAltPrefix}: ${program.title}`}
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <Image
+                src={images[program.icon]}
+                alt={program.imageAlt ?? `${copy.imageAltPrefix}: ${program.title}`}
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                widths={[140, 279, 420]}
+                sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 90vw"
+                layout="none"
+                quality={80}
+                loading="lazy"
+              />
+            )}
             <span class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 font-display text-xs font-semibold tracking-[0.08em] text-forest backdrop-blur">
               {String(i + 1).padStart(2, '0')}
             </span>

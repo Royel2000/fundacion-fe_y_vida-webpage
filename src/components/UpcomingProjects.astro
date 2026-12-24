@@ -100,19 +100,22 @@ const cards: CardView[] = activeProjects
       description: project.description,
       startDate: '',
       dateLabel: '',
-      imageUrl: null,
-      localImage: images[project.image] ?? null,
+      imageUrl: project.imageUrl ?? null,
+      localImage: project.image ? (images[project.image] ?? null) : null,
       imageAlt: project.title,
       imageFit: project.imageFit,
-      logoUrl: null,
+      logoUrl: project.logoUrl ?? null,
       localLogo: project.logo ? (images[project.logo] ?? null) : null,
       logoAlt: `${project.title} — logo`,
-      galleryUrls: [],
-      galleryFullUrls: project.gallery
-        .map((galleryImage) => images[galleryImage])
-        .filter((image): image is ImageMetadata => Boolean(image))
-        .map((image) => image.src),
-      galleryLocal: project.gallery
+      galleryUrls: project.galleryUrls ?? [],
+      galleryFullUrls:
+        project.galleryUrls?.length
+          ? project.galleryUrls
+          : (project.gallery ?? [])
+              .map((galleryImage) => images[galleryImage])
+              .filter((image): image is ImageMetadata => Boolean(image))
+              .map((image) => image.src),
+      galleryLocal: (project.gallery ?? [])
         .map((galleryImage) => images[galleryImage])
         .filter((image): image is ImageMetadata => Boolean(image)),
       lightboxGroup: `local-${index}`,

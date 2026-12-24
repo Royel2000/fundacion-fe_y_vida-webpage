@@ -42,6 +42,14 @@ export interface SiteInfo {
   zelleUrl: string;
   donationEmail: string;
   brandSubtitle: string;
+  /** URL resuelta desde Sanity para el logo principal. */
+  logoUrl?: string;
+  /** URL resuelta desde Sanity para el logo sobre fondo oscuro. */
+  logoLightUrl?: string;
+  /** URL resuelta desde Sanity para la imagen Open Graph. */
+  ogImageUrl?: string;
+  /** URL resuelta desde Sanity para el favicon. */
+  faviconUrl?: string;
   social: {
     facebook: string;
     instagram: string;
@@ -91,6 +99,9 @@ export interface HomeCopy {
     primaryCta: string;
     secondaryCta: string;
     backgroundVideo?: HeroBackground;
+    /** URL resuelta desde Sanity para la imagen de fondo del hero. */
+    backgroundImageUrl?: string;
+    backgroundImageAlt?: string;
   };
   video?: {
     youtubeUrl: string;
@@ -107,6 +118,10 @@ export interface HomeCopy {
     vision: string;
     imageAlt: string;
     imageCaption: string;
+    /** URL resuelta desde Sanity para la imagen principal de Inicio/Nosotros. */
+    imageUrl?: string;
+    /** URLs resueltas desde Sanity para las dos imágenes secundarias. */
+    galleryUrls?: string[];
     focus: string[];
     processTitle: string;
     processDescription: string;
@@ -132,6 +147,8 @@ export interface HomeCopy {
     needs: string[];
     donateCta: string;
     imageAlt: string;
+    /** URL resuelta desde Sanity para la imagen de respaldo del proyecto destacado. */
+    imageUrl?: string;
   };
   team: {
     eyebrow: string;
@@ -253,12 +270,18 @@ export interface Program {
   title: string;
   description: string;
   icon: 'food' | 'education' | 'disaster' | 'water';
+  imageUrl?: string;
+  imageAlt?: string;
 }
 
 export interface TeamMember {
   name: string;
   role: string;
-  image: string;
+  /** Ruta local de respaldo (legado). */
+  image?: string;
+  /** URL resuelta desde Sanity para la foto del integrante. */
+  photoUrl?: string;
+  photoAlt?: string;
 }
 
 export interface Step {
@@ -281,6 +304,8 @@ export interface HistoryCopy {
   title: string;
   intro: string;
   paragraphs: string[];
+  /** URLs resueltas desde Sanity (orden: principal, cuadrada, cuadrada, panorámica). */
+  imageUrls?: string[];
   milestones: Stat[];
   together: {
     title: string;
@@ -294,10 +319,16 @@ export interface UpcomingProject {
   location: string;
   status: string;
   description: string;
-  image: string;
+  /** Ruta local de respaldo (legado). */
+  image?: string;
+  imageUrl?: string;
   imageFit: 'cover' | 'contain';
-  logo: string;
-  gallery: string[];
+  /** Ruta local de respaldo (legado). */
+  logo?: string;
+  logoUrl?: string;
+  /** Rutas locales de respaldo (legado). */
+  gallery?: string[];
+  galleryUrls?: string[];
 }
 
 export interface ContactReason {

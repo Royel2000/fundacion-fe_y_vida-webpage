@@ -15,6 +15,9 @@ interface Props {
   ogImage?: string;
   ogTitle?: string;
   ogDescription?: string;
+  logoUrl?: string;
+  logoLightUrl?: string;
+  faviconUrl?: string;
 }
 
 const {
@@ -25,6 +28,9 @@ const {
   ogImage,
   ogTitle = title,
   ogDescription = description,
+  logoUrl,
+  logoLightUrl,
+  faviconUrl,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://feyvidafundacion.org');
@@ -40,7 +46,7 @@ const xDefault = alternates.find((alternate) => alternate.locale === defaultLoca
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#12304a" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href={faviconUrl ?? '/favicon.svg'} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {alternates.map((alternate) => (
@@ -85,7 +91,7 @@ const xDefault = alternates.find((alternate) => alternate.locale === defaultLoca
     </script>
   </head>
   <body>
-    <PageTransition locale={locale} />
+    <PageTransition locale={locale} logoUrl={logoUrl} logoLightUrl={logoLightUrl} />
     <slot />
     <Lightbox locale={locale} />
     <Analytics />

@@ -103,8 +103,11 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://feyvidafunda
   description={descriptionText}
   locale={locale}
   page="projects"
-  ogImage={heroUrl ?? undefined}
+  ogImage={heroUrl ?? content.site.ogImageUrl ?? undefined}
   ogTitle={`${project.title} | ${content.site.name}`}
+  logoUrl={content.site.logoUrl}
+  logoLightUrl={content.site.logoLightUrl}
+  faviconUrl={content.site.faviconUrl}
 >
   <Navbar content={content} locale={locale} page="projects" />
   <main>

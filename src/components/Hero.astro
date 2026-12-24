@@ -28,6 +28,9 @@ const youtubeUrl = background?.youtubeUrl?.trim() ?? '';
 
 const localSrc = source === 'local' ? localVideo : '';
 const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
+const backgroundImageUrl = content.home.hero.backgroundImageUrl;
+const backgroundImageAlt = content.home.hero.backgroundImageAlt ?? '';
+const poster = backgroundImageUrl ?? heroImage.src;
 ---
 
 <section id="inicio" class="relative isolate overflow-hidden bg-forest text-cream">
@@ -39,7 +42,7 @@ const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
       loop
       playsinline
       preload="metadata"
-      poster={heroImage.src}
+      poster={poster}
       aria-hidden="true"
       tabindex="-1"
       disablepictureinpicture
@@ -64,6 +67,16 @@ const youtubeId = source === 'youtube' ? getYoutubeId(youtubeUrl) : null;
         class="hero-youtube-poster absolute inset-0 h-full w-full object-cover"
       />
     </div>
+  ) : backgroundImageUrl ? (
+    <img
+      src={backgroundImageUrl}
+      alt={backgroundImageAlt}
+      aria-hidden="true"
+      class="absolute inset-0 -z-20 h-full w-full object-cover"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
   ) : (
     <Image
       src={heroImage}

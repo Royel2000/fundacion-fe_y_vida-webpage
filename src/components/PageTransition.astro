@@ -7,16 +7,31 @@ import LogoImage from '../assets/images/logo.svg';
 
 interface Props {
   locale?: Locale;
+  logoUrl?: string;
+  logoLightUrl?: string;
 }
 
-const { locale = 'es' } = Astro.props;
+const { locale = 'es', logoUrl, logoLightUrl } = Astro.props;
 const siteContent = localContent[locale].site;
+const transitionLogo = logoLightUrl ?? logoUrl;
 ---
 <div class="page-transition" data-page-transition aria-hidden="true">
   <div class="page-transition__brand">
     <div class="page-transition__logo">
       <span class="flex h-auto w-1/2 max-w-[240px] items-center justify-center text-olive sm:h-24 sm:w-24">
-        <Image
+        {transitionLogo ? (
+          <img
+            src={transitionLogo}
+            alt={siteContent.legalName}
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              'h-auto w-full max-w-[240px]',
+              !logoLightUrl && 'brightness-0 invert',
+            ]}
+          />
+        ) : (
+          <Image
             src={LogoImage}
             alt={siteContent.legalName}
             width={240}
@@ -24,6 +39,7 @@ const siteContent = localContent[locale].site;
             loading="lazy"
             class="h-auto w-full max-w-[240px] brightness-0 invert"
           />
+        )}
       </span>
     </div>
   </div>

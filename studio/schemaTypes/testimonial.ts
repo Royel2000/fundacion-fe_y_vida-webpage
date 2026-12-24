@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { localeFieldDescription, localeLabel } from '../labels'
 
 export const testimonial = defineType({
   name: 'testimonial',
@@ -10,6 +11,7 @@ export const testimonial = defineType({
       title: 'Idioma',
       type: 'string',
       initialValue: 'es',
+      description: localeFieldDescription,
       options: {
         list: [
           { title: 'Español', value: 'es' },
@@ -59,6 +61,16 @@ export const testimonial = defineType({
     }),
   ],
   preview: {
-    select: { title: 'author', subtitle: 'quote', media: 'image' },
+    select: {
+      title: 'author',
+      role: 'role',
+      locale: 'locale',
+      media: 'image',
+    },
+    prepare: ({ title, role, locale, media }) => ({
+      title,
+      subtitle: [role, localeLabel(locale)].filter(Boolean).join(' · '),
+      media,
+    }),
   },
 })

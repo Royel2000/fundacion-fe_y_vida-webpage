@@ -2,6 +2,50 @@
 
 Panel para editar el contenido que el sitio lee en build time desde Sanity.
 
+## Guía rápida para editores
+
+El menú lateral está organizado en:
+
+- **Contenido general (Español)** y **Contenido general (English)**: textos e
+  imágenes de todo el sitio en cada idioma (logo, portada, programas, equipo,
+  historia, páginas, footer, etc.). Dentro de cada documento los campos están
+  separados en pestañas: *Datos generales*, *Inicio*, *Páginas*,
+  *Programas y equipo* e *Historia*.
+- **Proyectos**: brigadas próximas y realizadas, con sus imágenes, resultados y
+  recaudación.
+- **Notas**: noticias y novedades.
+- **Testimonios** y **Aliados**: se muestran en Inicio cuando tienen contenido.
+
+Cosas importantes:
+
+1. **Publica los cambios.** Un borrador no aparece en el sitio hasta pulsar
+   **Publish**. El webhook de Sanity reconstruye Vercel automáticamente (puede
+   tardar un par de minutos).
+2. **Cada idioma es un documento separado.** Si cambias el contenido en español
+   y quieres que también se vea en inglés, edita o crea el documento
+   correspondiente en *Contenido general (English)*, *Proyectos* o *Notas*.
+3. **Imágenes:** súbelas con el botón de la cámara. Puedes ajustar el recorte
+   con el punto de enfoque y escribir el *Texto alternativo* (descripción breve
+   para accesibilidad y SEO). Si dejas una imagen vacía, se mantiene la imagen
+   local actual como respaldo.
+4. **Campos ocultos:** algunos campos antiguos que ya no se muestran en el sitio
+   quedaron ocultos para no confundir. No es necesario tocarlos.
+
+Tareas frecuentes:
+
+- **Cambiar el logo o el favicon:** *Contenido general* → pestaña *Datos
+  generales*.
+- **Cambiar la imagen de la portada:** *Contenido general* → pestaña *Inicio* →
+  *Portada principal*.
+- **Cambiar fotos de programas o del equipo:** *Contenido general* → pestaña
+  *Programas y equipo*.
+- **Cambiar fotos de historia:** *Contenido general* → pestaña *Historia*.
+- **Publicar una brigada o un proyecto:** *Proyectos* → crear documento y
+  completar las pestañas *Información básica*, *Imágenes* y, si aplica,
+  *Resultados* y *Recaudación*.
+- **Publicar una nota:** *Notas* → crear documento, subir portada y escribir el
+  contenido.
+
 ## Requisitos
 
 - Node.js 22 o superior.

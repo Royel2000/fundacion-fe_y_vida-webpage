@@ -14,6 +14,7 @@ const photos: Record<string, ImageMetadata> = {
   'abraham-lily.jpg': abrahamLily,
   'equipo-peniel.jpg': equipoPeniel,
 };
+const fallbackPhotos = [joseYarely, oscarKarina, abrahamLily, equipoPeniel];
 
 interface Props {
   content: SiteContent;
@@ -36,17 +37,32 @@ const copy = content.home.team;
     )}
 
     <div class:list={['grid gap-5 sm:grid-cols-2 xl:grid-cols-4', showHeading && 'mt-14']}>
-      {content.team.map((member) => (
+      {content.team.map((member, index) => {
+        const photoUrl = member.photoUrl;
+        const localPhoto = member.image ? photos[member.image] : fallbackPhotos[index];
+
+        return (
         <article class="group relative isolate overflow-hidden rounded-[1.75rem] bg-forest shadow-[0_24px_60px_-40px_rgba(18,48,74,0.7)]">
-          <div class="aspect-[4/5] overflow-hidden">
-            <Image
-              src={photos[member.image]}
-              alt={`${copy.imageAltPrefix} ${member.name}`}
-              widths={[360, 540, 720, 900]}
-              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-              class="h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04]"
-              loading="lazy"
-            />
+          <div class="aspect-[4/5] overflow-hidden bg-forest/40">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={member.photoAlt ?? `${copy.imageAltPrefix} ${member.name}`}
+                sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                class="h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04]"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : localPhoto ? (
+              <Image
+                src={localPhoto}
+                alt={member.photoAlt ?? `${copy.imageAltPrefix} ${member.name}`}
+                widths={[360, 540, 720, 900]}
+                sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                class="h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04]"
+                loading="lazy"
+              />
+            ) : null}
           </div>
 
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest via-forest/35 to-transparent" />
@@ -60,7 +76,8 @@ const copy = content.home.team;
             </h3>
           </div>
         </article>
-      ))}
+        );
+      })}
     </div>
   </div>
 </section>

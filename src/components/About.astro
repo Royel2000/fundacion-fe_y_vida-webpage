@@ -49,16 +49,26 @@ const copy = content.home.about;
 
     <div class="mt-14 grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
       <div class="relative overflow-hidden rounded-3xl bg-sand">
-        <Image
-          src={aboutImage}
-          alt={copy.imageAlt}
-          class="h-full w-full object-cover"
-          widths={[600, 900, 1200]}
-          sizes="(min-width: 1024px) 55vw, 100vw"
-          layout="none"
-          quality={82}
-          loading="lazy"
-        />
+        {copy.imageUrl ? (
+          <img
+            src={copy.imageUrl}
+            alt={copy.imageAlt}
+            class="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <Image
+            src={aboutImage}
+            alt={copy.imageAlt}
+            class="h-full w-full object-cover"
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            layout="none"
+            quality={82}
+            loading="lazy"
+          />
+        )}
         <div class="absolute bottom-5 left-5 rounded-full bg-cream/90 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest backdrop-blur">
           {copy.imageCaption}
         </div>

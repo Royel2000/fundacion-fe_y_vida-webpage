@@ -89,7 +89,7 @@ const featuredOgImage = featuredForOg
       1200,
     )
   : null;
-const ogImage = featuredOgImage ?? undefined;
+const ogImage = featuredOgImage ?? content.site.ogImageUrl ?? undefined;
 const ogTitle = featuredForOg ? `${featuredForOg.title} | ${content.site.name}` : undefined;
 
 type SubPage = Exclude<PageKey, 'home' | LegalPageKey | 'gallery'>;
@@ -116,6 +116,9 @@ function ctaDescription(key: SubPage): string {
   page={page}
   ogImage={ogImage}
   ogTitle={ogTitle}
+  logoUrl={content.site.logoUrl}
+  logoLightUrl={content.site.logoLightUrl}
+  faviconUrl={content.site.faviconUrl}
 >
   <Navbar content={content} locale={locale} page={page} />
   <main>

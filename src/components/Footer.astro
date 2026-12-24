@@ -29,14 +29,29 @@ const legalLinks = [
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]">
       <div>
         <a href={homeHref} class="flex items-center gap-3">
-          <Image
-            src={LogoImage}
-            alt={content.site.legalName}
-            width={180}
-            height={60}
-            loading="lazy"
-            class="h-auto w-[180px] brightness-0 invert"
-          />
+          {content.site.logoUrl ? (
+            <img
+              src={content.site.logoLightUrl ?? content.site.logoUrl}
+              alt={content.site.legalName}
+              width="180"
+              height="60"
+              loading="lazy"
+              decoding="async"
+              class:list={[
+                'h-auto w-[180px]',
+                !content.site.logoLightUrl && 'brightness-0 invert',
+              ]}
+            />
+          ) : (
+            <Image
+              src={LogoImage}
+              alt={content.site.legalName}
+              width={180}
+              height={60}
+              loading="lazy"
+              class="h-auto w-[180px] brightness-0 invert"
+            />
+          )}
         </a>
         <p class="mt-6 max-w-xs text-sm leading-relaxed text-cream/55">
           <Fragment set:html={renderInline(content.footer.description)} />

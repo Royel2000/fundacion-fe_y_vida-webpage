@@ -1,4 +1,5 @@
 import type { Locale, SiteContent } from '../data/content/types';
+import { sanityImageUrl, type SanityImage } from './sanityClient';
 
 const projectId = import.meta.env.SANITY_PROJECT_ID;
 const dataset = import.meta.env.SANITY_DATASET;
@@ -35,6 +36,112 @@ function resolveHeroVideoFile(content: Partial<SiteContent>) {
   if (url) background.localUrl = url;
 }
 
+type AnyRecord = Record<string, any>;
+
+function imageUrl(image: unknown, width: number): string | undefined {
+  if (!image || typeof image !== 'object') return undefined;
+  return sanityImageUrl(image as SanityImage, width) ?? undefined;
+}
+
+function imageAlt(image: unknown): string | undefined {
+  if (!image || typeof image !== 'object') return undefined;
+  const alt = (image as AnyRecord).alt;
+  return typeof alt === 'string' && alt.trim() ? alt.trim() : undefined;
+}
+
+function resolveImageList(images: unknown, width: number): string[] {
+  if (!Array.isArray(images)) return [];
+  return images
+    .map((image) => imageUrl(image, width))
+    .filter((url): url is string => Boolean(url));
+}
+
+/**
+ * Convierte las imágenes subidas a Sanity (objetos `image` con `asset._ref`)
+ * en URLs de su CDN, en campos `*Url` que consumen los componentes.
+ */
+function resolveSanityImages(content: Partial<SiteContent>) {
+  const raw = content as AnyRecord;
+
+  const site = raw.site;
+  if (site) {
+    const logo = imageUrl(site.logo, 400);
+    if (logo) site.logoUrl = logo;
+    const logoLight = imageUrl(site.logoLight, 400);
+    if (logoLight) site.logoLightUrl = logoLight;
+    const ogImage = imageUrl(site.ogImage, 1200);
+    if (ogImage) site.ogImageUrl = ogImage;
+    const favicon = imageUrl(site.favicon, 128);
+    if (favicon) site.faviconUrl = favicon;
+  }
+
+  const hero = raw.home?.hero;
+  if (hero) {
+    const background = imageUrl(hero.backgroundImage, 2000);
+    if (background) {
+      hero.backgroundImageUrl = background;
+      const alt = imageAlt(hero.backgroundImage);
+      if (alt) hero.backgroundImageAlt = alt;
+    }
+  }
+
+  const project = raw.home?.project;
+  if (project) {
+    const image = imageUrl(project.image, 1200);
+    if (image) project.imageUrl = image;
+  }
+
+  const about = raw.home?.about;
+  if (about) {
+    const image = imageUrl(about.image, 1400);
+    if (image) {
+      about.imageUrl = image;
+      const alt = imageAlt(about.image);
+      if (alt) about.imageAlt = alt;
+    }
+    const gallery = resolveImageList(about.gallery, 900);
+    if (gallery.length) about.galleryUrls = gallery;
+  }
+
+  if (Array.isArray(raw.programs)) {
+    for (const program of raw.programs) {
+      const image = imageUrl(program?.image, 900);
+      if (image) {
+        program.imageUrl = image;
+        const alt = imageAlt(program.image);
+        if (alt) program.imageAlt = alt;
+      }
+    }
+  }
+
+  if (Array.isArray(raw.team)) {
+    for (const member of raw.team) {
+      const photo = imageUrl(member?.photo, 900);
+      if (photo) {
+        member.photoUrl = photo;
+        const alt = imageAlt(member.photo);
+        if (alt) member.photoAlt = alt;
+      }
+    }
+  }
+
+  if (raw.history) {
+    const images = resolveImageList(raw.history.images, 1400);
+    if (images.length) raw.history.imageUrls = images;
+  }
+
+  if (Array.isArray(raw.upcomingProjects)) {
+    for (const project of raw.upcomingProjects) {
+      const image = imageUrl(project?.imageFile, 1200);
+      if (image) project.imageUrl = image;
+      const logo = imageUrl(project?.logoFile, 400);
+      if (logo) project.logoUrl = logo;
+      const gallery = resolveImageList(project?.galleryFiles, 1200);
+      if (gallery.length) project.galleryUrls = gallery;
+    }
+  }
+}
+
 export async function fetchSanityContent(locale: Locale): Promise<Partial<SiteContent> | null> {
   if (!projectId || !dataset) return null;
 
@@ -57,7 +164,10 @@ export async function fetchSanityContent(locale: Locale): Promise<Partial<SiteCo
     const payload = (await response.json()) as { result?: Partial<SiteContent> | null };
     const content = payload.result ?? null;
 
-    if (content) resolveHeroVideoFile(content);
+    if (content) {
+      resolveHeroVideoFile(content);
+      resolveSanityImages(content);
+    }
 
     return content;
   } catch (error) {

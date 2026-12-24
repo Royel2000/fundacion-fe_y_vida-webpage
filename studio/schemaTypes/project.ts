@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
+import { localeFieldDescription, localeLabel } from '../labels'
 
 const isFinished = (document: unknown): boolean => {
   const doc = (document ?? {}) as { completed?: boolean; endDate?: string }
@@ -19,6 +20,7 @@ const imageWithAlt = (
     type: 'image',
     options: { hotspot: true },
     description,
+    group: 'images',
     fields: [
       defineField({
         name: 'alt',
@@ -33,11 +35,13 @@ const imageList = (
   name: string,
   title: string,
   description?: string,
+  group = 'images',
 ) =>
   defineField({
     name,
     title,
     type: 'array',
+    group,
     of: [
       defineArrayMember({
         type: 'image',
@@ -58,11 +62,18 @@ export const project = defineType({
   name: 'project',
   title: 'Proyecto',
   type: 'document',
+  groups: [
+    { name: 'info', title: 'Información básica', default: true },
+    { name: 'images', title: 'Imágenes' },
+    { name: 'results', title: 'Resultados' },
+    { name: 'funding', title: 'Recaudación' },
+  ],
   fields: [
     defineField({
       name: 'title',
       title: 'Título',
       type: 'string',
+      group: 'info',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -70,6 +81,8 @@ export const project = defineType({
       title: 'Idioma',
       type: 'string',
       initialValue: 'es',
+      group: 'info',
+      description: localeFieldDescription,
       options: {
         list: [
           { title: 'Español', value: 'es' },
@@ -83,6 +96,7 @@ export const project = defineType({
       name: 'startDate',
       title: 'Fecha de inicio',
       type: 'date',
+      group: 'info',
       initialValue: () => new Date().toISOString().slice(0, 10),
       description:
         'El proyecto con la fecha futura más cercana se muestra automáticamente en Inicio como próxima brigada.',
@@ -92,6 +106,7 @@ export const project = defineType({
       name: 'endDate',
       title: 'Fecha de fin',
       type: 'date',
+      group: 'info',
       description:
         'Cuando pasa esta fecha, el proyecto deja de contarse como próximo y pasa a la sección de resultados.',
     }),
@@ -100,6 +115,7 @@ export const project = defineType({
       title: 'Proyecto finalizado',
       type: 'boolean',
       initialValue: false,
+      group: 'info',
       description:
         'Márcalo cuando la brigada ya se realizó. Lo saca de próximos proyectos aunque todavía no tengas fecha de fin.',
     }),
@@ -107,6 +123,7 @@ export const project = defineType({
       name: 'status',
       title: 'Estado',
       type: 'string',
+      group: 'info',
       description: 'Por ejemplo: Próximamente, Próxima brigada, Campaña navideña.',
       initialValue: 'Próximamente',
     }),
@@ -114,12 +131,14 @@ export const project = defineType({
       name: 'location',
       title: 'Ubicación',
       type: 'string',
+      group: 'info',
     }),
     defineField({
       name: 'description',
       title: 'Descripción',
       type: 'text',
       rows: 4,
+      group: 'info',
       description:
         'Puedes usar **texto** para poner negritas. Se muestra en el inicio y en el listado.',
       validation: (rule) => rule.required(),
@@ -131,8 +150,9 @@ export const project = defineType({
     ),
     defineField({
       name: 'imageFit',
-      title: 'Ajuste de la imagen',
+      title: 'Cómo mostrar la imagen',
       type: 'string',
+      group: 'images',
       initialValue: 'cover',
       options: {
         layout: 'radio',
@@ -154,8 +174,9 @@ export const project = defineType({
     ),
     defineField({
       name: 'needs',
-      title: 'Necesidades del proyecto',
+      title: 'Lo que se necesita (antes de la brigada)',
       type: 'array',
+      group: 'funding',
       of: [{ type: 'string' }],
       description:
         'Opcional. Apoyos que se necesitan antes de la brigada. Se muestran mientras el proyecto no está finalizado.',
@@ -165,6 +186,7 @@ export const project = defineType({
       name: 'reportDate',
       title: 'Fecha del informe de resultados',
       type: 'date',
+      group: 'results',
       description:
         'Fecha que se muestra junto a los resultados. Si la dejas vacía, se usa la fecha de fin o de inicio.',
     }),
@@ -173,6 +195,7 @@ export const project = defineType({
       title: 'Resultados',
       type: 'text',
       rows: 6,
+      group: 'results',
       description:
         'Lo que se logró: personas atendidas, entregas, testimonios. Puedes usar **negritas** con **texto**. Al publicarlo aparece en Inicio y en Resultados.',
     }),
@@ -180,11 +203,13 @@ export const project = defineType({
       'resultsImages',
       'Fotos de resultados',
       'Opcional. La primera se usa como imagen principal del resultado; el resto forma la galería.',
+      'results',
     ),
     defineField({
       name: 'resourcesUsed',
       title: 'Lo que se usó o donó',
       type: 'array',
+      group: 'results',
       of: [{ type: 'string' }],
       description:
         'Opcional. Recursos usados o donados en la brigada: medicinas, insumos, material entregado. Se muestra en Resultados cuando el proyecto está finalizado. Si lo dejas vacío se muestran las necesidades.',
@@ -194,6 +219,7 @@ export const project = defineType({
       name: 'goalAmount',
       title: 'Meta de recaudación',
       type: 'number',
+      group: 'funding',
       description:
         'Monto objetivo de la brigada. Si lo dejas vacío, no se muestra la barra de progreso.',
       validation: (rule) => rule.min(0),
@@ -203,6 +229,7 @@ export const project = defineType({
       title: 'Moneda de la meta',
       type: 'string',
       initialValue: 'usd',
+      group: 'funding',
       options: {
         layout: 'radio',
         list: [
@@ -215,6 +242,7 @@ export const project = defineType({
       name: 'raisedAmount',
       title: 'Monto recaudado',
       type: 'number',
+      group: 'funding',
       description: 'Actualízalo manualmente o desde Stripe. Se muestra junto a la meta.',
       validation: (rule) => rule.min(0),
     }),
@@ -229,8 +257,14 @@ export const project = defineType({
   preview: {
     select: {
       title: 'title',
-      subtitle: 'startDate',
+      locale: 'locale',
+      startDate: 'startDate',
       media: 'image',
     },
+    prepare: ({ title, locale, startDate, media }) => ({
+      title,
+      subtitle: [localeLabel(locale), startDate].filter(Boolean).join(' · '),
+      media,
+    }),
   },
 })

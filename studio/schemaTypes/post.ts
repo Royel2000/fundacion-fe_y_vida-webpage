@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { locationOptions } from './locations'
+import { localeFieldDescription, localeLabel } from '../labels'
 
 export const post = defineType({
   name: 'post',
@@ -17,6 +18,7 @@ export const post = defineType({
       title: 'Idioma',
       type: 'string',
       initialValue: 'es',
+      description: localeFieldDescription,
       options: {
         list: [
           { title: 'Español', value: 'es' },
@@ -28,8 +30,10 @@ export const post = defineType({
     }),
     defineField({
       name: 'slug',
-      title: 'Slug',
+      title: 'Enlace de la nota (slug)',
       type: 'slug',
+      description:
+        'Es la parte final de la dirección web de la nota. Se genera automáticamente al escribir el título; normalmente no necesitas cambiarlo.',
       options: {
         source: 'title',
         maxLength: 96,
@@ -60,6 +64,8 @@ export const post = defineType({
     defineField({
       name: 'coverImage',
       title: 'Imagen de portada',
+      description:
+        'Opcional, pero recomendada: aparece en el listado de notas, en la página de inicio y al compartir la nota en redes.',
       type: 'image',
       options: { hotspot: true },
       fields: [
@@ -73,7 +79,9 @@ export const post = defineType({
     }),
     defineField({
       name: 'body',
-      title: 'Contenido',
+      title: 'Contenido de la nota',
+      description:
+        'Escribe aquí la nota. Con el botón + puedes agregar títulos, listas, enlaces y citas.',
       type: 'array',
       of: [{ type: 'block' }],
     }),
@@ -88,8 +96,14 @@ export const post = defineType({
   preview: {
     select: {
       title: 'title',
-      subtitle: 'locale',
+      locale: 'locale',
+      publishedAt: 'publishedAt',
       media: 'coverImage',
     },
+    prepare: ({ title, locale, publishedAt, media }) => ({
+      title,
+      subtitle: [localeLabel(locale), publishedAt].filter(Boolean).join(' · '),
+      media,
+    }),
   },
 })

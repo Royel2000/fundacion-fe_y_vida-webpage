@@ -81,6 +81,14 @@ const body = project
               loading="lazy"
               decoding="async"
             />
+          ) : copy.imageUrl ? (
+            <img
+              src={copy.imageUrl}
+              alt={copy.imageAlt}
+              class="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <Image
               src={projectImage}

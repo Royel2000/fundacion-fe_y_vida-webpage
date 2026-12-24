@@ -13,6 +13,45 @@ interface Props {
 
 const { content } = Astro.props;
 const copy = content.history;
+const remoteImages = copy.imageUrls ?? [];
+const imageSlots = [
+  {
+    url: remoteImages[0],
+    local: historyHero,
+    alt: copy.title,
+    wrapper: 'overflow-hidden rounded-3xl sm:col-span-2',
+    className: 'aspect-[16/10] w-full object-cover',
+    widths: [600, 900, 1200],
+    sizes: '(min-width: 1024px) 45vw, 100vw',
+  },
+  {
+    url: remoteImages[1],
+    local: history2,
+    alt: '',
+    wrapper: 'overflow-hidden rounded-2xl',
+    className: 'aspect-square w-full object-cover',
+    widths: [300, 500, 700],
+    sizes: '(min-width: 1024px) 22vw, 50vw',
+  },
+  {
+    url: remoteImages[2],
+    local: history3,
+    alt: '',
+    wrapper: 'overflow-hidden rounded-2xl',
+    className: 'aspect-square w-full object-cover',
+    widths: [300, 500, 700],
+    sizes: '(min-width: 1024px) 22vw, 50vw',
+  },
+  {
+    url: remoteImages[3],
+    local: history4,
+    alt: '',
+    wrapper: 'overflow-hidden rounded-3xl sm:col-span-2',
+    className: 'aspect-[16/9] w-full object-cover',
+    widths: [600, 900, 1200],
+    sizes: '(min-width: 1024px) 45vw, 100vw',
+  },
+];
 ---
 
 <section class="section-pad bg-cream">
@@ -50,54 +89,30 @@ const copy = content.history;
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <div class="overflow-hidden rounded-3xl sm:col-span-2">
-          <Image
-            src={historyHero}
-            alt={copy.title}
-            class="aspect-[16/10] w-full object-cover"
-            widths={[600, 900, 1200]}
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            layout="none"
-            quality={82}
-            loading="lazy"
-          />
-        </div>
-        <div class="overflow-hidden rounded-2xl">
-          <Image
-            src={history2}
-            alt=""
-            class="aspect-square w-full object-cover"
-            widths={[300, 500, 700]}
-            sizes="(min-width: 1024px) 22vw, 50vw"
-            layout="none"
-            quality={82}
-            loading="lazy"
-          />
-        </div>
-        <div class="overflow-hidden rounded-2xl">
-          <Image
-            src={history3}
-            alt=""
-            class="aspect-square w-full object-cover"
-            widths={[300, 500, 700]}
-            sizes="(min-width: 1024px) 22vw, 50vw"
-            layout="none"
-            quality={82}
-            loading="lazy"
-          />
-        </div>
-        <div class="overflow-hidden rounded-3xl sm:col-span-2">
-          <Image
-            src={history4}
-            alt=""
-            class="aspect-[16/9] w-full object-cover"
-            widths={[600, 900, 1200]}
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            layout="none"
-            quality={82}
-            loading="lazy"
-          />
-        </div>
+        {imageSlots.map((slot) => (
+          <div class={slot.wrapper}>
+            {slot.url ? (
+              <img
+                src={slot.url}
+                alt={slot.alt}
+                class={slot.className}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <Image
+                src={slot.local}
+                alt={slot.alt}
+                class={slot.className}
+                widths={slot.widths}
+                sizes={slot.sizes}
+                layout="none"
+                quality={82}
+                loading="lazy"
+              />
+            )}
+          </div>
+        ))}
       </div>
     </div>
 

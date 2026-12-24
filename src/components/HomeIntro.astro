@@ -17,6 +17,10 @@ const { content, locale } = Astro.props;
 const copy = content.home.about;
 const aboutHref = localizePath(locale, 'about');
 const aboutLabel = locale === 'es' ? 'Conócenos' : 'About us';
+const mainImageUrl = copy.imageUrl;
+const secondaryImages = copy.galleryUrls ?? [];
+const secondaryOneUrl = secondaryImages[0];
+const secondaryTwoUrl = secondaryImages[1];
 ---
 
 <section id="nosotros" class="section-pad bg-cream">
@@ -40,40 +44,70 @@ const aboutLabel = locale === 'es' ? 'Conócenos' : 'About us';
 
       <div class="grid grid-cols-2 gap-3">
         <div class="col-span-2 overflow-hidden rounded-3xl bg-sand">
-          <Image
-            src={aboutImage}
-            alt={copy.imageAlt}
-            class="aspect-[16/9] w-full object-cover"
-            widths={[480, 768, 1100]}
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            layout="none"
-            quality={82}
-            loading="lazy"
-          />
+          {mainImageUrl ? (
+            <img
+              src={mainImageUrl}
+              alt={copy.imageAlt}
+              class="aspect-[16/9] w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <Image
+              src={aboutImage}
+              alt={copy.imageAlt}
+              class="aspect-[16/9] w-full object-cover"
+              widths={[480, 768, 1100]}
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              layout="none"
+              quality={82}
+              loading="lazy"
+            />
+          )}
         </div>
         <div class="overflow-hidden rounded-2xl bg-sand">
-          <Image
-            src={historyImage}
-            alt=""
-            class="aspect-[4/3] w-full object-cover"
-            widths={[240, 420]}
-            sizes="(min-width: 1024px) 27vw, 50vw"
-            layout="none"
-            quality={80}
-            loading="lazy"
-          />
+          {secondaryOneUrl ? (
+            <img
+              src={secondaryOneUrl}
+              alt=""
+              class="aspect-[4/3] w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <Image
+              src={historyImage}
+              alt=""
+              class="aspect-[4/3] w-full object-cover"
+              widths={[240, 420]}
+              sizes="(min-width: 1024px) 27vw, 50vw"
+              layout="none"
+              quality={80}
+              loading="lazy"
+            />
+          )}
         </div>
         <div class="overflow-hidden rounded-2xl bg-sand">
-          <Image
-            src={historyImage2}
-            alt=""
-            class="aspect-[4/3] w-full object-cover"
-            widths={[240, 420]}
-            sizes="(min-width: 1024px) 27vw, 50vw"
-            layout="none"
-            quality={80}
-            loading="lazy"
-          />
+          {secondaryTwoUrl ? (
+            <img
+              src={secondaryTwoUrl}
+              alt=""
+              class="aspect-[4/3] w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <Image
+              src={historyImage2}
+              alt=""
+              class="aspect-[4/3] w-full object-cover"
+              widths={[240, 420]}
+              sizes="(min-width: 1024px) 27vw, 50vw"
+              layout="none"
+              quality={80}
+              loading="lazy"
+            />
+          )}
         </div>
       </div>
     </div>
